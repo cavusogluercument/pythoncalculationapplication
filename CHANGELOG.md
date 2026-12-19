@@ -8,7 +8,8 @@
 - Added a tag-triggered release workflow that reruns tests and builds the Windows package.
 
 ### Validation
-- Pending final Python matrix and Windows packaging checks.
+- Python quality checks pass on the current main branch across Python 3.10–3.13.
+- Windows packaging is being rechecked after improving dependency caching and retry handling.
 
 ## 3.0.0 — Published
 
