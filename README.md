@@ -29,6 +29,27 @@ cd pythoncalculationapplication
 python main.py
 ```
 
+## Desktop application
+
+Launch the dark-themed Tkinter interface:
+
+```bash
+python -m calc_suite.gui
+```
+
+Includes ten calculation options, input validation and in-memory session history. Linux users may need to install the system Python Tkinter package.
+
+## Engineering tools
+
+| Tool | Formula | Output |
+|---|---|---|
+| DC power | P = V × I | W |
+| Parallel resistance | R = 1/(1/R1 + 1/R2) | Ω |
+| RC cutoff | f = 1/(2πRC) | Hz |
+| LC resonance | f = 1/(2π√LC) | Hz |
+
+Use SI units for all engineering inputs.
+
 ## Development setup
 
 ```bash
@@ -70,9 +91,12 @@ Invalid physical inputs, non-finite values, and division by zero raise `ValueErr
 ├── calc_suite/
 │   ├── __init__.py
 │   ├── core.py
-│   └── cli.py
+│   ├── cli.py
+│   ├── engineering.py
+│   └── gui.py
 ├── tests/
-│   └── test_core.py
+│   ├── test_core.py
+│   └── test_engineering.py
 ├── .github/workflows/tests.yml
 ├── main.py
 ├── pyproject.toml
@@ -85,8 +109,9 @@ Invalid physical inputs, non-finite values, and division by zero raise `ValueErr
 - [x] Add an interactive CLI
 - [x] Add unit tests and CI
 - [ ] Expand scientific and engineering modules
-- [ ] Add a graphical desktop interface
-- [ ] Add calculation history and export
+- [x] Add an initial graphical desktop interface
+- [x] Add in-memory desktop calculation history
+- [ ] Add persistent history and export
 - [ ] Publish a versioned release
 
 ## Language
