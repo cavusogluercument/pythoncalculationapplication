@@ -1,0 +1,97 @@
+"""Serializable schematic model and DC netlist compiler for Circuit Designer."""
+
+from dataclasses import asdict, dataclass
+import json
+
+from .circuit_solver import solve_dc
+
+
+@dataclass
+class Component:
+    kind: str
+    node_a: str
+    node_b: str
+    value: float
+    x: int
+    y: int
+
+
+class CircuitDesign:
+    """Grid-based two-terminal schematic model. Node IDs define electrical nets."""
+
+    ALLOWED = {"resistor", "current_source", "voltage_source"}
+
+    def __init__(self):
+        self.components = []
+        self.ground_node = None
+
+    def add_component(self, kind, node_a, node_b, value, x=0, y=0):
+        if kind not in self.ALLOWED:
+            raise ValueError(f"Unsupported DC component: {kind}")
+        if not node_a or not node_b or node_a == node_b:
+            raise ValueError("A component must connect two distinct named nodes.")
+        component = Component(kind, str(node_a), str(node_b), float(value), int(x), int(y))
+        if kind == "resistor" and component.value <= 0:
+            raise ValueError("Resistance must be positive.")
+        self.components.append(component)
+        return component
+
+    def set_ground(self, node):
+        if not node:
+            raise ValueError("Ground node name cannot be empty.")
+        self.ground_node = str(node)
+
+    def remove_component(self, index):
+        del self.components[index]
+
+    def to_dict(self):
+        return {"schema_version": 1, "ground_node": self.ground_node,
+                "components": [asdict(component) for component in self.components]}
+
+    @classmethod
+    def from_dict(cls, payload):
+        if payload.get("schema_version") != 1:
+            raise ValueError("Unsupported circuit document version.")
+        design = cls()
+        for item in payload.get("components", []):
+            design.add_component(**item)
+        if payload.get("ground_node") is not None:
+            design.set_ground(payload["ground_node"])
+        return design
+
+    def save(self, path):
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(self.to_dict(), handle, indent=2)
+
+    @classmethod
+    def load(cls, path):
+        with open(path, encoding="utf-8") as handle:
+            return cls.from_dict(json.load(handle))
+
+    def solve_dc(self):
+        nodes = sorted({node for item in self.components for node in (item.node_a, item.node_b)})
+        if not nodes:
+            raise ValueError("Place at least one component before solving.")
+        ground = self.ground_node or "0"
+        if ground not in nodes:
+            raise ValueError(f"Ground node '{ground}' is not connected to a component.")
+        resistors, current_sources, voltage_sources = [], [], []
+        for item in self.components:
+            row = (item.node_a, item.node_b, item.value)
+            if item.kind == "resistor":
+                resistors.append(row)
+            elif item.kind == "current_source":
+                current_sources.append(row)
+            else:
+                voltage_sources.append(row)
+        return solve_dc(nodes, resistors, current_sources, voltage_sources, ground=ground)
+
+    def netlist(self):
+        lines = ["* Python Calculation Suite DC netlist"]
+        for index, item in enumerate(self.components, 1):
+            prefix = {"resistor": "R", "current_source": "I", "voltage_source": "V"}[item.kind]
+            lines.append(f"{prefix}{index} {item.node_a} {item.node_b} {item.value:g}")
+        if self.ground_node:
+            lines.append(f".ground {self.ground_node}")
+        lines.append(".end")
+        return "\n".join(lines) + "\n"
