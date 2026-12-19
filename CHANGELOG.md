@@ -3,6 +3,12 @@
 ## 3.0.1 — Unreleased
 
 ### Added
+- Integral Visualizer desktop workspace with signed-area plotting and exact symbolic definite integration.
+- Left, right and midpoint Riemann sums with configurable rectangle count and absolute error.
+- PNG/PDF graph export and engineering project snapshot support.
+- Automated numerical, validation and signed-area tests for the integral profile engine.
+
+### Added
 - Interactive Matrix Studio step viewer for Gauss-Jordan elimination.
 - Exact augmented-matrix snapshots after row swaps, pivot normalization and elimination.
 - Regression tests for trace completeness, final RREF consistency and independent snapshots.
