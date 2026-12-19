@@ -3,6 +3,9 @@
 ## 3.0.1 — Unreleased
 
 ### Added
+- Matrix Studio: exact-rational LU and QR decompositions, eigenvalue/eigenvector analysis, matrix rank and trace.
+
+### Added
 - Algebra Studio supports polynomial root solving and small linear systems with matrix-form output.
 - Safe expression parsing supports x, y and z symbols.
 
