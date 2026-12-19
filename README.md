@@ -28,6 +28,7 @@
 - Separate workspaces for mathematics, engineering, science and data.
 - Unit conversion for length, mass, pressure, energy, speed, volume and temperature.
 - Persistent local calculation history (up to 5,000 records) with CSV export.
+- SQLite engineering project manager with create, rename, archive, delete and per-project calculation snapshots.
 - Multi-curve graphing with estimated intersections and sampled-data CSV export.
 - LaTeX expression export and common-rule derivative explanations.
 - Session calculation history, clipboard copying and CSV export in the main calculator.
@@ -48,7 +49,8 @@ Individual workspace screenshots are stored in [`docs/screenshots/`](docs/screen
 
 | Workspace | Launch command | Main capabilities |
 |---|---|---|
-| Main Calculator | `python -m calc_suite.gui` | Scientific functions, electrical basics, session history and CSV export |\n| DC Circuit Solver | `python -m calc_suite.circuit_gui` | DC modified nodal analysis with resistors, current sources and voltage sources |
+| Main Calculator | `python -m calc_suite.gui` | Scientific functions, electrical basics, session history and CSV export |
+| Engineering Project Manager | `python -m calc_suite.project_manager_gui` | SQLite projects, descriptions, archive, delete and calculation history |\n| DC Circuit Solver | `python -m calc_suite.circuit_gui` | DC modified nodal analysis with resistors, current sources and voltage sources |
 | Engineering Report Generator | `calc_suite.engineering_report.generate_transient_report(...)` | HTML simulation report and companion waveform PNG |
 | Transient Simulation Studio | `python -m calc_suite.transient_gui` | RC/RL/RLC step, sine and square excitation, initial conditions, zoomable plots, cursor measurements, CSV/PNG/HTML/PDF/Excel export |\n| Circuit Designer | `python -m calc_suite.circuit_designer_gui` | Grid-based R/L/C/source schematic editor, save/load, netlist export, DC and AC phasor solve |\n| AC Circuit Solver | `python -m calc_suite.ac_circuit_gui` | Single-frequency AC phasor analysis with R, L, C and complex sources |\n| RLC Resonance Analyzer | `python -m calc_suite.resonance_gui` | Series/parallel resonance, Q factor, bandwidth and impedance frequency response |\n| Three-Phase Power Studio | `python -m calc_suite.three_phase_gui` | Three-phase P/Q/S, star/delta phase values and ideal capacitor-bank sizing |\n| Transformer Analysis | `python -m calc_suite.transformer_gui` | Turns ratio, equivalent impedance referral, approximate regulation, losses and efficiency |
 | Power Quality Analyzer | `python -m calc_suite.power_quality_gui` | CSV waveform import, FFT harmonic spectrum, voltage/current THD, RMS and real power |
@@ -64,7 +66,7 @@ Individual workspace screenshots are stored in [`docs/screenshots/`](docs/screen
 | Chemistry | `python -m calc_suite.chemistry_gui` | Molarity, dilution, pH and mole calculations |
 | Unit Converter | `python -m calc_suite.units_gui` | SI and common engineering unit conversion |
 
-The main window also provides categorized workspace launch buttons and calculation-name filtering. Workspaces open in separate windows.
+The main window also provides categorized workspace launch buttons, including Engineering Project Manager, and calculation-name filtering. Workspaces open in separate windows.
 
 ## Quick start
 
