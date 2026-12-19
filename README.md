@@ -20,7 +20,7 @@
 
 ## Highlights
 
-- Modular calculation engines with input validation.\n- DC circuit analysis using modified nodal analysis (MNA), with node voltages and branch currents.\n- Single-frequency AC steady-state analysis using complex RMS phasors for RLC networks.
+- Modular calculation engines with input validation.\n- DC circuit analysis using modified nodal analysis (MNA), with node voltages and branch currents.\n- Single-frequency AC steady-state analysis using complex RMS phasors for RLC networks.\n- RLC resonance frequency, quality factor, approximate bandwidth and impedance magnitude/phase sweeps.
 - Tkinter desktop application with dark navy / teal styling.
 - Separate workspaces for mathematics, engineering, science and data.
 - Unit conversion for length, mass, pressure, energy, speed, volume and temperature.
@@ -43,7 +43,7 @@ The following images are captured from the actual main desktop calculator using 
 
 | Workspace | Launch command | Main capabilities |
 |---|---|---|
-| Main Calculator | `python -m calc_suite.gui` | Scientific functions, electrical basics, session history and CSV export |\n| DC Circuit Solver | `python -m calc_suite.circuit_gui` | DC modified nodal analysis with resistors, current sources and voltage sources |\n| AC Circuit Solver | `python -m calc_suite.ac_circuit_gui` | Single-frequency AC phasor analysis with R, L, C and complex sources |
+| Main Calculator | `python -m calc_suite.gui` | Scientific functions, electrical basics, session history and CSV export |\n| DC Circuit Solver | `python -m calc_suite.circuit_gui` | DC modified nodal analysis with resistors, current sources and voltage sources |\n| AC Circuit Solver | `python -m calc_suite.ac_circuit_gui` | Single-frequency AC phasor analysis with R, L, C and complex sources |\n| RLC Resonance Analyzer | `python -m calc_suite.resonance_gui` | Series/parallel resonance, Q factor, bandwidth and impedance frequency response |
 | Matrix | `python -m calc_suite.matrix_gui` | Exact Gauss-Jordan, Cramer, inverse, LU/QR decompositions, eigenvalues/eigenvectors, rank and trace |
 | Calculus | `python -m calc_suite.calculus_gui` | Symbolic derivatives, integrals, limits, Taylor polynomials, LaTeX copy and derivative explanations |
 | Graphing | `python -m calc_suite.graph_gui` | Up to eight functions, sampled intersections, signed-area shading, zoom/pan and CSV export |
