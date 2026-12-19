@@ -7,7 +7,7 @@ import numpy as np
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
 
-from .statistics import compare, data, describe, regression
+from .statistics import anova, compare, data, describe, mean_interval, normality, regression
 
 
 def open_statistics(parent=None):
@@ -19,7 +19,7 @@ def open_statistics(parent=None):
     ttk.Label(panel, text="STATISTICS STUDIO", font=("Segoe UI", 20, "bold")).pack(anchor="w")
     mode = tk.StringVar(value="Descriptive statistics")
     ttk.Combobox(panel, textvariable=mode, state="readonly",
-                 values=("Descriptive statistics", "Linear regression", "Pearson correlation", "Spearman correlation", "Welch t-test", "Paired t-test")).pack(fill="x")
+                 values=("Descriptive statistics", "Linear regression", "Pearson correlation", "Spearman correlation", "Welch t-test", "Paired t-test", "Shapiro-Wilk", "95% mean interval", "Two-group ANOVA")).pack(fill="x")
     fields = []
     for label, value in (("X / observations (comma separated)", "1,2,3,4,5"),
                          ("Y / second sample", "2,4,6,8,10")):
@@ -44,6 +44,13 @@ def open_statistics(parent=None):
                 line = np.linspace(x.min(), x.max(), 100)
                 ax.scatter(x, y)
                 ax.plot(line, result["slope"]*line+result["intercept"])
+            elif mode.get() in ("Shapiro-Wilk", "95% mean interval"):
+                result = normality(x) if mode.get() == "Shapiro-Wilk" else mean_interval(x)
+                ax.hist(x, bins="auto", edgecolor="white")
+            elif mode.get() == "Two-group ANOVA":
+                y = data([float(v) for v in fields[1].get().split(",")])
+                result = anova([x, y])
+                ax.boxplot([x, y])
             elif mode.get() != "Descriptive statistics":
                 y = data([float(v) for v in fields[1].get().split(",")])
                 result = compare(x, y, mode.get())
