@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from calc_suite.control import analyze
+from calc_suite.control import analyze, step_response
 
 
 def test_low_pass():
@@ -18,3 +18,8 @@ def test_unstable():
 def test_invalid_denominator():
     with pytest.raises(ValueError):
         analyze([1], [0, 1])
+
+
+def test_step_response():
+    time, response = step_response([1], [1, 1], 5, 50)
+    np.testing.assert_allclose(response, 1 - np.exp(-time), atol=1e-9)
