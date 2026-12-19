@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.0.0 — Unreleased
+## 3.0.0 — Release candidate
 
 ### Added
 - Symbolic calculus, algebra and exact matrix workspaces.
@@ -20,7 +20,7 @@
 - Desktop localization is incomplete.
 - Engineering formulas are educational models, not certified design tools.
 - Symbolic integration explanations cover selected rules only.
-- Windows distribution is unsigned; final build verification is pending.
+- Windows distribution is unsigned and currently available as a temporary GitHub Actions artifact; permanent release publication remains pending.
 - No hosted web edition or persistent calculation history yet.
 
 ## 2.0.0
