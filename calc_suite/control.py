@@ -42,3 +42,41 @@ def step_response(numerator, denominator, duration=10, count=600):
         raise ValueError("Step response requires a proper transfer function.")
     time = np.linspace(0, duration, count)
     return signal.step((num if num.size else [0], den), T=time)
+
+
+def nyquist(numerator, denominator, lower=0.1, upper=10000, count=600):
+    result = analyze(numerator, denominator, lower, upper, count)
+    s = 2j * np.pi * result["frequency"]
+    with np.errstate(all="ignore"):
+        response = np.polyval(numerator, s) / np.polyval(denominator, s)
+    return response
+
+
+def impulse_response(numerator, denominator, duration=10, count=600):
+    from scipy import signal
+
+    analyze(numerator, denominator, count=2)
+    if not np.isfinite(duration) or duration <= 0 or not 2 <= count <= 10000:
+        raise ValueError("Invalid simulation interval or sample count.")
+    num = np.trim_zeros(np.asarray(numerator, dtype=float), "f")
+    if len(num) >= len(denominator):
+        raise ValueError("Impulse response requires a strictly proper transfer function.")
+    return signal.impulse((num if num.size else [0], denominator),
+                          T=np.linspace(0, duration, count))
+
+
+def step_metrics(time, response, final_value):
+    """Estimate metrics from a sampled zero-initial-state step response."""
+    time, response = np.asarray(time), np.asarray(response)
+    if not np.isfinite(final_value) or final_value == 0:
+        raise ValueError("A finite nonzero steady-state value is required.")
+    normalized = response / final_value
+    low = np.flatnonzero(normalized >= 0.1)
+    high = np.flatnonzero(normalized >= 0.9)
+    outside = np.flatnonzero(np.abs(normalized - 1) > 0.02)
+    index = int(outside[-1] + 1) if outside.size else 0
+    return {
+        "rise_time": float(time[high[0]] - time[low[0]]) if low.size and high.size else None,
+        "settling_time": float(time[index]) if index < len(time) else None,
+        "overshoot_percent": float(max(0, (np.max(normalized) - 1) * 100)),
+    }
