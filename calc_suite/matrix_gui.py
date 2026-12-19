@@ -3,7 +3,7 @@
 import tkinter as tk
 from tkinter import ttk
 
-from .matrix import solve
+from .matrix import cramer, determinant, inverse, solve
 
 
 def open_studio(parent=None):
@@ -25,6 +25,8 @@ def open_studio(parent=None):
     grid.pack(pady=10)
     output = tk.Text(panel, bg="#1c293b", fg="#e5edf8", wrap="word", height=16)
     cells = []
+    method = tk.StringVar(value="Gauss-Jordan")
+    ttk.Combobox(controls, textvariable=method, values=("Gauss-Jordan", "Cramer", "Determinant", "Inverse"), state="readonly", width=15).pack(side="right")
 
     def build():
         try:
@@ -53,7 +55,20 @@ def open_studio(parent=None):
         output.delete("1.0", "end")
         try:
             values = [[entry.get().strip() for entry in row] for row in cells]
-            result = solve([row[:-1] for row in values], [row[-1] for row in values])
+            matrix = [row[:-1] for row in values]
+            rhs = [row[-1] for row in values]
+            if method.get() == "Determinant":
+                output.insert("end", str(determinant(matrix)))
+                return
+            if method.get() == "Inverse":
+                for row in inverse(matrix):
+                    output.insert("end", "   ".join(map(str, row)) + "\n")
+                return
+            if method.get() == "Cramer":
+                for i, value in enumerate(cramer(matrix, rhs), 1):
+                    output.insert("end", f"x{i} = {value}\n")
+                return
+            result = solve(matrix, rhs)
             output.insert("end", f"Status: {result['status']}\nRank: {result['rank']}\n")
             if result["solution"] is not None:
                 for i, value in enumerate(result["solution"], 1):
@@ -66,7 +81,7 @@ def open_studio(parent=None):
             output.insert("end", f"Error: {error}")
 
     ttk.Button(controls, text="Resize matrix", command=build).pack(side="left", padx=12)
-    ttk.Button(panel, text="Solve with Gauss-Jordan", command=calculate).pack(fill="x", pady=8)
+    ttk.Button(panel, text="Calculate", command=calculate).pack(fill="x", pady=8)
     output.pack(fill="both", expand=True)
     build()
     if parent is None:
