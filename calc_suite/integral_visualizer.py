@@ -26,7 +26,7 @@ def integral_profile(expression, lower, upper, *, samples=800, rectangles=20,
     x = np.linspace(a, b, samples)
     with np.errstate(all="ignore"):
         y = np.asarray(function(x), dtype=float)
-    y = np.broadcast_to(y, x.shape)
+    y = np.array(np.broadcast_to(y, x.shape), dtype=float, copy=True)
     y[~np.isfinite(y)] = np.nan
 
     width = (b - a) / rectangles
