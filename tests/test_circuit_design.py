@@ -10,6 +10,9 @@ def sample_design():
     design.add_component("voltage_source", "VIN", "0", 12, 120, 120)
     design.add_component("resistor", "VIN", "VOUT", 1000, 240, 120)
     design.add_component("resistor", "VOUT", "0", 1000, 360, 240)
+    design.set_node_position("VIN", 120, 120)
+    design.set_node_position("VOUT", 240, 120)
+    design.set_node_position("0", 360, 240)
     design.set_ground("0")
     return design
 
@@ -26,6 +29,7 @@ def test_json_round_trip(tmp_path):
     original.save(path)
     restored = CircuitDesign.load(path)
     assert restored.to_dict() == original.to_dict()
+    assert restored.node_positions["VIN"] == [120, 120]
     assert restored.solve_dc()["node_voltages"]["VOUT"] == pytest.approx(6)
 
 
