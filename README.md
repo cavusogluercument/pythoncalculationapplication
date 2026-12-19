@@ -176,3 +176,7 @@ See repository licensing information.
 ## Calculus Studio
 
 Install with `python -m pip install -e .` and launch `python -m calc_suite.calculus_gui`. Supports symbolic derivatives, definite and indefinite integrals, limits, exact results and antiderivative verification. Use explicit multiplication, e.g. `2*x`, and `^` for powers. Matrix Studio also supports Cramer, determinant and inverse.
+
+## Graphing Studio
+
+Launch `python -m calc_suite.graph_gui` after installing the project. Plot up to eight functions separated by semicolons, for example `sin(x); cos(x); x^2`. Choose the x interval, optionally shade signed areas, and use the toolbar to zoom, pan and save figures. Sampled plots are approximate; discontinuities may require narrower intervals.
