@@ -49,3 +49,29 @@ def test_calculation_rejects_non_json_and_empty_title(tmp_path):
         store.add_calculation(project_id, "", "test", {}, {})
     with pytest.raises((TypeError, ValueError)):
         store.add_calculation(project_id, "Bad", "test", {}, {"bad": object()})
+
+
+def test_project_json_round_trip(tmp_path):
+    store = ProjectStore(tmp_path / "projects.sqlite3")
+    original_id = store.create_project("Motor drive", "Transient and AC analysis")
+    store.add_calculation(original_id, "RL response", "transient",
+                          {"R": 12, "L": 0.04}, {"peak_current": 2.5})
+    export_path = tmp_path / "motor_drive.json"
+    store.export_project(original_id, export_path)
+    imported_id = store.import_project(export_path)
+    imported = store.get_project(imported_id)
+    assert imported["name"] == "Motor drive"
+    assert imported["description"] == "Transient and AC analysis"
+    calculations = store.list_calculations(imported_id)
+    assert len(calculations) == 1
+    assert calculations[0]["parameters"] == {"R": 12, "L": 0.04}
+    assert calculations[0]["results"] == {"peak_current": 2.5}
+
+
+def test_import_rejects_unrecognized_file(tmp_path):
+    source = tmp_path / "invalid.json"
+    source.write_text('{"format":"unknown"}', encoding="utf-8")
+    store = ProjectStore(tmp_path / "projects.sqlite3")
+    with pytest.raises(ValueError, match="not a supported"):
+        store.import_project(source)
+    assert store.list_projects() == []
