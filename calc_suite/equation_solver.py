@@ -51,3 +51,66 @@ def solve_linear_system(equations: list[str], variables: tuple[str, ...] = ("x",
     if any(not sp.Poly(row, *symbols.values()).total_degree() <= 1 for row in rows):
         raise ValueError("Only linear systems are supported.")
     return sp.linsolve((matrix, vector), list(symbols.values())), matrix, vector
+
+
+
+def polynomial_solution_steps(equation: str, variable: str = "x"):
+    """Return a transparent coefficient/discriminant/root verification trace."""
+    roots, factorization, degree = solve_polynomial(equation, variable)
+    symbol = sp.Symbol(variable, real=True)
+    parts = equation.split("=")
+    right = parts[1] if len(parts) == 2 else "0"
+    left = parts[0]
+    expr = sp.expand((parse(left) - parse(right)).subs(X, symbol))
+    poly = sp.Poly(expr, symbol)
+    steps = [
+        f"1. Move every term to the left: {sp.sstr(expr)} = 0.",
+        f"2. Identify the polynomial degree: {degree}.",
+        f"3. Factorization: {sp.sstr(factorization)}.",
+    ]
+    if degree == 1:
+        a, b = poly.all_coeffs()
+        steps.extend([
+            f"4. Coefficients: a = {a}, b = {b}.",
+            f"5. Isolate the variable: {variable} = {-b}/{a} = {sp.simplify(-b/a)}.",
+        ])
+    elif degree == 2:
+        a, b, constant = poly.all_coeffs()
+        discriminant = sp.simplify(b**2 - 4*a*constant)
+        steps.extend([
+            f"4. Read coefficients: a = {a}, b = {b}, c = {constant}.",
+            f"5. Calculate discriminant: Δ = b² − 4ac = {discriminant}.",
+            "6. Apply the quadratic formula: (-b ± √Δ) / (2a).",
+            f"7. Roots: {', '.join(sp.sstr(root) for root in roots) if roots else 'No roots returned'}.",
+        ])
+    else:
+        steps.append("4. Solve the polynomial symbolically over the complex numbers.")
+        steps.append(f"5. Roots: {', '.join(sp.sstr(root) for root in roots) if roots else 'No roots returned'}.")
+    for root in roots:
+        residual = sp.simplify(expr.subs(symbol, root))
+        steps.append(f"Verification: substitute {variable} = {sp.sstr(root)} → residual {sp.sstr(residual)}.")
+    return steps
+
+
+def linear_system_steps(equations: list[str], variables: tuple[str, ...] = ("x", "y")):
+    """Return coefficient matrix, augmented matrix, RREF and solution-set explanation."""
+    solution, matrix, vector = solve_linear_system(equations, variables)
+    augmented = matrix.row_join(vector)
+    reduced, pivots = augmented.rref()
+    steps = [
+        "1. Convert each equation to standard form (all variable terms on the left).",
+        f"2. Coefficient matrix A = {sp.sstr(matrix)}.",
+        f"3. Constant vector b = {sp.sstr(vector)}.",
+        f"4. Form augmented matrix [A | b] = {sp.sstr(augmented)}.",
+        f"5. Reduce the augmented matrix to RREF = {sp.sstr(reduced)}.",
+        f"6. Pivot columns: {pivots}.",
+        f"7. Solution set: {sp.sstr(solution)}.",
+    ]
+    if solution is sp.EmptySet:
+        steps.append("Conclusion: the system is inconsistent; no solution exists.")
+    elif len(pivots) < len(variables):
+        steps.append("Conclusion: at least one free variable exists; the system has infinitely many solutions unless constraints reduce it.")
+    else:
+        steps.append("Conclusion: every variable has a pivot; the solution is unique.")
+    return {"solution": solution, "matrix": matrix, "vector": vector,
+            "augmented_rref": reduced, "steps": steps}
