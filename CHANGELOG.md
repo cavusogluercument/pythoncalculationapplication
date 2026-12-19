@@ -3,6 +3,10 @@
 ## 3.0.1 — Unreleased
 
 ### Added
+- Transient Simulation Studio for series RC, RL and RLC DC-step responses, including configurable initial conditions and time-domain voltage/current plots.
+- SciPy solve_ivp-based transient solver with RC/RL analytical-response regression tests.
+
+### Added
 - Circuit Designer now supports capacitor and inductor components, AC phasor analysis through the existing MNA engine, and RLC schematic persistence/netlist export.
 - Explicit validation prevents unsupported DC operating-point analysis when reactive components are present.
 
