@@ -36,11 +36,13 @@
 
 ## Desktop screenshots
 
-The following images are captured from the actual main desktop calculator using the repository screenshot workflow. The second and third images show different selected calculations in the main window; they are not screenshots of the separate Matrix or Engineering workspace windows.
+Screenshots are captured from the actual running Tkinter application windows under Xvfb by `scripts/capture_gui.py`. The workflow captures the main calculator and each discoverable `*_gui` workspace. The generated `docs/screenshots/manifest.txt` records successful captures and any modules that could not be launched in the headless environment.
 
-| Home calculator | Main calculator — mathematics example | Main calculator — engineering example |
+| Main calculator | Mathematics example | Engineering example |
 |---|---|---|
 | ![Home](docs/screenshots/home.png) | ![Mathematics](docs/screenshots/mathematics.png) | ![Engineering](docs/screenshots/engineering.png) |
+
+Individual workspace screenshots are stored in [`docs/screenshots/`](docs/screenshots/). Open the folder to view the Matrix, Calculus, Graphing, Circuit Designer, AC/DC, Transient, Power Quality and other workspace captures. Only screenshots present in the folder and listed in the manifest are considered captured.
 
 ## Workspaces
 
