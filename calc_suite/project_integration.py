@@ -6,6 +6,19 @@ from tkinter import messagebox, ttk
 from .project_store import ProjectStore
 
 
+def _json_safe(value):
+    """Convert NumPy values and nested containers to strict JSON-compatible data."""
+    if hasattr(value, "tolist"):
+        return _json_safe(value.tolist())
+    if hasattr(value, "item"):
+        return _json_safe(value.item())
+    if isinstance(value, dict):
+        return {str(key): _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    return value
+
+
 def save_snapshot_dialog(parent, *, title, module, parameters, results, store=None):
     """Let the user choose an existing project and archive a calculation snapshot."""
     database = store or ProjectStore()
@@ -36,7 +49,7 @@ def save_snapshot_dialog(parent, *, title, module, parameters, results, store=No
         project = projects[index]
         try:
             outcome["calculation_id"] = database.add_calculation(
-                project["id"], title, module, parameters, results)
+                project["id"], title, module, _json_safe(parameters), _json_safe(results))
             dialog.destroy()
         except (TypeError, ValueError, KeyError, OSError) as error:
             status.set(str(error))
