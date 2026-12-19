@@ -6,7 +6,7 @@ from tkinter import ttk, messagebox
 import sympy as sp
 
 from .calculus import X, derivative, integral, integral_explanation, limit, parse, taylor
-from .formula_tools import derivative_steps, to_latex
+from .formula_tools import calculation_steps, derivative_steps, to_latex
 from .project_integration import save_snapshot_dialog
 
 
@@ -94,6 +94,17 @@ def open_calculus(parent=None):
     ttk.Button(actions, text="Calculate", command=calculate).pack(side="left", fill="x", expand=True)
     ttk.Button(actions, text="Copy LaTeX", command=copy_latex).pack(side="left", padx=5)
     ttk.Button(actions, text="Derivative steps", command=show_derivative_steps).pack(side="left")
+    ttk.Button(actions, text="Solution steps", command=show_solution_steps).pack(side="left", padx=5)
+
+
+    def show_solution_steps():
+        try:
+            steps = calculation_steps(expression.get(), mode.get(), lower.get(), upper.get())
+            output.delete("1.0", "end")
+            output.insert("end", "STEP-BY-STEP SOLUTION\\n\\n" + "\\n".join(steps))
+            status.set("Solution outline generated. Verify each step against the result.")
+        except (ValueError, SyntaxError, ArithmeticError, NotImplementedError) as error:
+            messagebox.showerror("Solution steps", str(error), parent=window)
 
     def save_to_project():
         result_text = output.get("1.0", "end").strip()
