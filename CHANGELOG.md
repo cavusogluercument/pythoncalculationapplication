@@ -3,6 +3,10 @@
 ## 3.0.1 — Unreleased
 
 ### Added
+- Calculus Studio can copy supported expressions as LaTeX and display common-rule derivative explanations.
+- Formula helper functions include unit tests.
+
+### Added
 - Persistent local calculation history with a 5,000-record cap and resilient JSON loading.
 - Graphing Studio support for estimated curve intersections and CSV data export.
 
