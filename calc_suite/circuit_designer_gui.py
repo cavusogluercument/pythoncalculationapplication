@@ -24,6 +24,7 @@ class CircuitDesigner:
         self.pending = None
         self.mode = tk.StringVar(value="resistor")
         self.value = tk.StringVar(value="1000")
+        self.frequency = tk.StringVar(value="50")
         self.node_counter = 0
         self.node_at = {}
         self.status = tk.StringVar(value="Select a component, then click two grid points.")
@@ -35,10 +36,13 @@ class CircuitDesigner:
         toolbar.pack(fill="x")
         ttk.Label(toolbar, text="CIRCUIT DESIGNER", font=("Segoe UI", 16, "bold")).pack(side="left", padx=(0, 18))
         ttk.Combobox(toolbar, textvariable=self.mode, state="readonly", width=18,
-                     values=("resistor", "voltage_source", "current_source")).pack(side="left", padx=4)
+                     values=("resistor", "capacitor", "inductor", "voltage_source", "current_source")).pack(side="left", padx=4)
         ttk.Entry(toolbar, textvariable=self.value, width=10).pack(side="left", padx=4)
         ttk.Button(toolbar, text="Set ground", command=self.set_ground).pack(side="left", padx=4)
         ttk.Button(toolbar, text="Solve DC", command=self.solve).pack(side="left", padx=4)
+        ttk.Entry(toolbar, textvariable=self.frequency, width=7).pack(side="left", padx=2)
+        ttk.Label(toolbar, text="Hz").pack(side="left")
+        ttk.Button(toolbar, text="Solve AC", command=self.solve_ac).pack(side="left", padx=4)
         ttk.Button(toolbar, text="Save", command=self.save).pack(side="left", padx=4)
         ttk.Button(toolbar, text="Open", command=self.load).pack(side="left", padx=4)
         ttk.Button(toolbar, text="Export netlist", command=self.export_netlist).pack(side="left", padx=4)
@@ -57,7 +61,7 @@ class CircuitDesigner:
                  "4. Select a ground node before solving.\n\n"
                  "Voltage source direction: first click → second click.\n"
                  "Current source direction: first click → second click.\n\n"
-                 "Supported in this designer: DC resistors and independent sources.")
+                 "DC: resistors and independent sources. AC: R, L, C and independent sources.")
         ttk.Label(side, text=guide, wraplength=220, justify="left").pack(anchor="w", pady=8)
         ttk.Label(side, text="RESULTS", font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(14, 4))
         self.output = tk.Text(side, width=30, height=22, bg="#1c293b", fg="#e5edf8", wrap="word")
@@ -122,6 +126,15 @@ class CircuitDesigner:
                 self.canvas.create_rectangle(mx - 18, my - 9, mx + 18, my + 9,
                                              outline="#41d6c3", width=2)
                 symbol = "R"
+            elif component.kind == "capacitor":
+                self.canvas.create_line(mx - 4, my - 12, mx - 4, my + 12, fill="#41d6c3", width=3)
+                self.canvas.create_line(mx + 4, my - 12, mx + 4, my + 12, fill="#41d6c3", width=3)
+                symbol = "C"
+            elif component.kind == "inductor":
+                for offset in (-12, 0, 12):
+                    self.canvas.create_arc(mx + offset - 8, my - 9, mx + offset + 8, my + 9,
+                                           start=0, extent=180, style="arc", outline="#41d6c3", width=2)
+                symbol = "L"
             elif component.kind == "voltage_source":
                 self.canvas.create_oval(mx - 13, my - 13, mx + 13, my + 13,
                                         outline="#f6c66b", width=2)
@@ -171,6 +184,24 @@ class CircuitDesigner:
             self.status.set("DC operating point calculated successfully.")
         except ValueError as error:
             messagebox.showerror("DC analysis", str(error))
+
+
+    def solve_ac(self):
+        try:
+            result = self.design.solve_ac(float(self.frequency.get()))
+            from .ac_circuit_solver import polar
+            self.output.delete("1.0", "end")
+            self.output.insert("end", f"AC NODE VOLTAGES — {result['frequency_hz']:g} Hz RMS\\n")
+            for node, voltage in result["node_voltages_rms"].items():
+                magnitude, phase = polar(voltage)
+                self.output.insert("end", f"{node}: {magnitude:.6g} ∠ {phase:.4g}° V\\n")
+            self.output.insert("end", "\\nVOLTAGE SOURCE CURRENTS\\n")
+            for index, current in enumerate(result["voltage_source_currents_rms"], 1):
+                magnitude, phase = polar(current)
+                self.output.insert("end", f"V{index}: {magnitude:.6g} ∠ {phase:.4g}° A\\n")
+            self.status.set("AC phasor operating point calculated successfully.")
+        except (ValueError, OverflowError) as error:
+            messagebox.showerror("AC analysis", str(error))
 
     def save(self):
         path = filedialog.asksaveasfilename(defaultextension=".pcschematic",
