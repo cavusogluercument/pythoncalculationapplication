@@ -217,6 +217,18 @@ def run() -> None:
         open_mechanical(root)
 
     ttk.Button(panel, text="Mechanical Engineering Studio", command=launch_mechanical).pack(fill="x", pady=4)
+    def launch_physics():
+        from .physics_gui import open_physics
+
+        open_physics(root)
+
+    def launch_chemistry():
+        from .chemistry_gui import open_chemistry
+
+        open_chemistry(root)
+
+    ttk.Button(panel, text="Physics Studio", command=launch_physics).pack(fill="x", pady=4)
+    ttk.Button(panel, text="Chemistry Studio", command=launch_chemistry).pack(fill="x", pady=4)
     root.bind("<Return>", lambda _event: calculate())
     rebuild()
     root.mainloop()
