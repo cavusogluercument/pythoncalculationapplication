@@ -3,6 +3,10 @@
 ## 3.0.1 — Unreleased
 
 ### Added
+- Circuit Designer now supports capacitor and inductor components, AC phasor analysis through the existing MNA engine, and RLC schematic persistence/netlist export.
+- Explicit validation prevents unsupported DC operating-point analysis when reactive components are present.
+
+### Added
 - Interactive Circuit Designer with grid-snapped two-terminal components, named electrical nodes, ground selection, schematic save/load, DC MNA solve and netlist export.
 
 ### Added
