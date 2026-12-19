@@ -30,7 +30,7 @@
 - Persistent local calculation history (up to 5,000 records) with CSV export.
 - SQLite engineering project manager with create, rename, archive, delete, calculation inspection and portable JSON import/export.
 - Transient, Matrix, Calculus, Three Phase, Transformer, Power Quality, Control Systems, Graphing and Circuit Designer workspaces can save calculation snapshots directly into a selected project.
-- Project archives support portable JSON import/export and calculation detail inspection. Circuit Designer snapshots include the editable schematic structure and DC/AC analysis results.
+- Project archives support portable JSON import/export, calculation detail inspection, and project-wide PDF/Excel reports. Circuit Designer snapshots include the editable schematic structure and DC/AC analysis results.
 - Multi-curve graphing with estimated intersections and sampled-data CSV export.
 - LaTeX expression export and common-rule derivative explanations.
 - Session calculation history, clipboard copying and CSV export in the main calculator.
