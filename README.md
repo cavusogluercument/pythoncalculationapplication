@@ -188,3 +188,7 @@ A version tag matching `v*` triggers `.github/workflows/release.yml`. The workfl
 
 ### Step-by-step calculus explanations
 Calculus Studio includes rule-labelled solution outlines for derivatives, indefinite and definite integrals, limits, and Taylor polynomials. The explanations identify common rules (such as the power rule and Fundamental Theorem of Calculus), show intermediate symbolic expressions, and provide a final symbolic result. For expressions that do not match a simple displayed pattern, the interface labels the step as a symbolic rule application rather than inventing a manual derivation.
+
+
+### Matrix Studio — interactive Gauss-Jordan trace
+The Gauss-Jordan solver records the augmented matrix before elimination and after each row operation. Use **Step viewer** to move backward and forward through row swaps, pivot normalization and elimination, inspecting the exact rational matrix at each stage.
