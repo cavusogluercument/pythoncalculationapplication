@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from calc_suite.control import analyze, step_response
+from calc_suite.control import analyze, impulse_response, nyquist, step_metrics, step_response
 
 
 def test_low_pass():
@@ -23,3 +23,19 @@ def test_invalid_denominator():
 def test_step_response():
     time, response = step_response([1], [1, 1], 5, 50)
     np.testing.assert_allclose(response, 1 - np.exp(-time), atol=1e-9)
+
+
+def test_impulse():
+    time, response = impulse_response([1], [1, 1], 5, 50)
+    np.testing.assert_allclose(response, np.exp(-time), atol=1e-9)
+
+
+def test_nyquist():
+    response = nyquist([1], [1, 1], 1/(2*np.pi), 10, 10)
+    assert response[0] == pytest.approx(0.5-0.5j)
+
+
+def test_metrics():
+    time, response = step_response([1], [1, 1], 10, 1001)
+    metrics = step_metrics(time, response, 1)
+    assert metrics["settling_time"] == pytest.approx(3.92, abs=0.02)
