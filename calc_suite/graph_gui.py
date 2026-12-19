@@ -3,10 +3,9 @@
 import tkinter as tk
 from tkinter import ttk
 
+import numpy as np
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
-
-import numpy as np
 
 from .graphing import sample
 
