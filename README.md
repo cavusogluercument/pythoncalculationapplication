@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/cavusogluercument/pythoncalculationapplication/actions/workflows/tests.yml"><img src="https://github.com/cavusogluercument/pythoncalculationapplication/actions/workflows/tests.yml/badge.svg?branch=main" alt="Python quality checks"></a>
   <img src="https://img.shields.io/badge/Python-3.10--3.13-blue" alt="Python 3.10 to 3.13">
-  <img src="https://img.shields.io/badge/version-3.0.0-informational" alt="Version 3.0.0">
+  <img src="https://img.shields.io/badge/version-3.0.1--dev-informational" alt="Version 3.0.0">
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey" alt="Platforms">
 </p>
 
@@ -156,7 +156,7 @@ Always independently verify calculations before using results in safety-critical
 
 ## Version
 
-Current project version: **3.0.0** (source version). Check [CHANGELOG.md](CHANGELOG.md) for changes and known limitations. A source version number does not mean a GitHub Release has been published.
+Current development version: **3.0.1**. The published stable release is **3.0.0**. Check [CHANGELOG.md](CHANGELOG.md) for changes and known limitations. A source version number does not mean a GitHub Release has been published.
 
 ## License
 
