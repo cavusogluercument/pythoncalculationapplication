@@ -10,6 +10,7 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolb
 from matplotlib.figure import Figure
 
 from .transient_solver import simulate_series_transient
+from .engineering_report import generate_transient_report
 
 
 def open_studio():
@@ -101,6 +102,9 @@ def open_studio():
             figure.tight_layout()
             canvas.draw_idle()
             window.last_result = result
+            window.last_parameters = values.copy()
+            window.last_parameters['Topology'] = kind
+            window.last_parameters['Source type'] = source_type.get()
             summary.set(f"{kind} response · {len(time)} samples · "
                         f"Final current: {result['current_a'][-1]:.5g} A · "
                         f"Final capacitor voltage: {result['capacitor_voltage_v'][-1]:.5g} V")
@@ -146,6 +150,24 @@ def open_studio():
             writer.writerows(zip(*(result[key] for key in keys)))
         summary.set(f"Waveform data exported: {path}")
 
+    def export_report():
+        result = getattr(window, "last_result", None)
+        if result is None:
+            messagebox.showinfo("Report", "Run a simulation first.")
+            return
+        path = filedialog.asksaveasfilename(defaultextension=".html",
+                                             filetypes=[("HTML report", "*.html")])
+        if not path:
+            return
+        try:
+            generated = generate_transient_report(
+                result, path, parameters=getattr(window, "last_parameters", {}))
+            summary.set(f"Report created: {generated['html_path']} | Plot: {generated['plot_path']}")
+            messagebox.showinfo("Report generated",
+                                f"HTML report and waveform image saved.\\n{generated['html_path']}")
+        except (ValueError, OSError) as error:
+            messagebox.showerror("Report generation", str(error))
+
     def export_png():
         path = filedialog.asksaveasfilename(defaultextension=".png",
                                              filetypes=[("PNG image", "*.png")])
@@ -158,6 +180,7 @@ def open_studio():
     ttk.Button(actions, text="Run simulation", command=simulate).pack(side="left", expand=True, fill="x")
     ttk.Button(actions, text="Export CSV", command=export_csv).pack(side="left", expand=True, fill="x", padx=4)
     ttk.Button(actions, text="Export PNG", command=export_png).pack(side="left", expand=True, fill="x")
+    ttk.Button(actions, text="Engineering report", command=export_report).pack(side="left", expand=True, fill="x", padx=4)
     simulate()
     window.mainloop()
 
