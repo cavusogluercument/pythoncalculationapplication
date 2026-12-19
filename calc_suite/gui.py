@@ -170,6 +170,12 @@ def run() -> None:
         open_calculus(root)
 
     ttk.Button(panel, text="Calculus Studio", command=launch_calculus).pack(fill="x", pady=4)
+    def launch_graph():
+        from .graph_gui import open_graph
+
+        open_graph(root)
+
+    ttk.Button(panel, text="Graphing Studio", command=launch_graph).pack(fill="x", pady=4)
     root.bind("<Return>", lambda _event: calculate())
     rebuild()
     root.mainloop()
