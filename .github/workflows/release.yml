@@ -1,0 +1,46 @@
+name: Publish tagged release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  test-and-build:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -e ".[dev]" "pyinstaller>=6,<7"
+      - name: Run tests
+        run: python -m pytest -q
+      - name: Run Ruff
+        run: ruff check calc_suite tests main.py
+      - name: Build portable application
+        run: python -m PyInstaller --noconfirm --clean --windowed --onedir --name CalculationSuite --collect-submodules calc_suite desktop.py
+      - name: Verify executable startup
+        shell: pwsh
+        run: |
+          $exe = Resolve-Path dist/CalculationSuite/CalculationSuite.exe
+          $process = Start-Process $exe -PassThru
+          Start-Sleep -Seconds 15
+          $process.Refresh()
+          if ($process.HasExited) { throw "Desktop executable exited during startup" }
+          Stop-Process -Id $process.Id -Force
+      - name: Archive Windows build
+        run: Compress-Archive -Path dist/CalculationSuite/* -DestinationPath CalculationSuite-Windows-x64.zip
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Python Calculation Suite ${{ github.ref_name }}
+          generate_release_notes: true
+          files: CalculationSuite-Windows-x64.zip
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
