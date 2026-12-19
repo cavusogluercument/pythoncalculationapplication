@@ -184,3 +184,7 @@ MIT — see [LICENSE](LICENSE).
 ## Publishing a release
 
 A version tag matching `v*` triggers `.github/workflows/release.yml`. The workflow reruns tests and Ruff, builds and smoke-tests the Windows portable application, then creates a GitHub Release with `CalculationSuite-Windows-x64.zip`. To publish, create and push the version tag (for example, `v3.0.0`) after reviewing the release notes. A tag push is the publishing trigger; creating the workflow alone does not publish a release.
+
+
+### Step-by-step calculus explanations
+Calculus Studio includes rule-labelled solution outlines for derivatives, indefinite and definite integrals, limits, and Taylor polynomials. The explanations identify common rules (such as the power rule and Fundamental Theorem of Calculus), show intermediate symbolic expressions, and provide a final symbolic result. For expressions that do not match a simple displayed pattern, the interface labels the step as a symbolic rule application rather than inventing a manual derivation.
