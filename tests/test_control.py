@@ -1,7 +1,15 @@
 import numpy as np
 import pytest
 
-from calc_suite.control import analyze, impulse_response, nyquist, pid_closed_loop, root_locus, step_metrics, step_response
+from calc_suite.control import (
+    analyze,
+    impulse_response,
+    nyquist,
+    pid_closed_loop,
+    root_locus,
+    step_metrics,
+    step_response,
+)
 
 
 def test_low_pass():
