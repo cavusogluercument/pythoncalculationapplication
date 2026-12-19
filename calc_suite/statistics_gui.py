@@ -7,7 +7,7 @@ import numpy as np
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
 
-from .statistics import data, describe, regression
+from .statistics import compare, data, describe, regression
 
 
 def open_statistics(parent=None):
@@ -19,10 +19,10 @@ def open_statistics(parent=None):
     ttk.Label(panel, text="STATISTICS STUDIO", font=("Segoe UI", 20, "bold")).pack(anchor="w")
     mode = tk.StringVar(value="Descriptive statistics")
     ttk.Combobox(panel, textvariable=mode, state="readonly",
-                 values=("Descriptive statistics", "Linear regression")).pack(fill="x")
+                 values=("Descriptive statistics", "Linear regression", "Pearson correlation", "Spearman correlation", "Welch t-test", "Paired t-test")).pack(fill="x")
     fields = []
     for label, value in (("X / observations (comma separated)", "1,2,3,4,5"),
-                         ("Y (regression only)", "2,4,6,8,10")):
+                         ("Y / second sample", "2,4,6,8,10")):
         ttk.Label(panel, text=label).pack(anchor="w")
         entry = ttk.Entry(panel)
         entry.insert(0, value)
@@ -44,6 +44,14 @@ def open_statistics(parent=None):
                 line = np.linspace(x.min(), x.max(), 100)
                 ax.scatter(x, y)
                 ax.plot(line, result["slope"]*line+result["intercept"])
+            elif mode.get() != "Descriptive statistics":
+                y = data([float(v) for v in fields[1].get().split(",")])
+                result = compare(x, y, mode.get())
+                if "correlation" in mode.get():
+                    ax.scatter(x, y)
+                else:
+                    ax.boxplot([x, y])
+                    ax.set_xticks([1, 2], ["X", "Y"])
             else:
                 result = describe(x)
                 ax.hist(x, bins="auto", edgecolor="white")
