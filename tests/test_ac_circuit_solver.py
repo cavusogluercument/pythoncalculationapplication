@@ -12,15 +12,14 @@ def test_resistor_divider_ac_phasors():
     assert result["node_voltages_rms"]["out"] == pytest.approx(6 + 0j)
 
 
-def test_series_rl_current():
+def test_parallel_rl_source_current():
     frequency = 50
     result = solve_ac(["0", "n"], frequency,
                       resistors=[("n", "0", 10)],
                       inductors=[("n", "0", 1 / (2 * math.pi * frequency))],
                       voltage_sources=[("n", "0", 10)])
     assert result["node_voltages_rms"]["n"] == pytest.approx(10 + 0j)
-    current = result["voltage_source_currents_rms"][0]
-    assert current == pytest.approx(-0.5 + 0.5j)
+    assert result["voltage_source_currents_rms"][0] == pytest.approx(-1 + 10j)
 
 
 def test_capacitor_admittance():
