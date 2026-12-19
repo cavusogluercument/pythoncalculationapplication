@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from tkinter import filedialog, messagebox, ttk
 
 from . import core, electrical, engineering, linear, science
+from .history_store import load_history, save_history
 
 OPERATIONS = {
     "Series RLC impedance": (electrical.rlc_impedance, ("Resistance (Ω)", "Inductance (H)", "Capacitance (F)", "Frequency (Hz)"), "Ω"),
@@ -113,8 +114,10 @@ def run() -> None:
     fields.pack(fill="x", pady=12)
     entries = []
     result = tk.StringVar(value=tr("Ready"))
-    records = []
+    records = load_history()
     history = tk.Listbox(panel, bg="#1c293b", fg="white", height=6)
+    for timestamp, operation, inputs, output in records:
+        history.insert(tk.END, f"{operation}: {output}")
 
     def rebuild(_event=None):
         for child in fields.winfo_children():
@@ -138,6 +141,11 @@ def run() -> None:
             result.set(f"{output} {unit}".strip())
             history.insert(0, f"{choice.get()}: {result.get()}")
             records.append((datetime.now(timezone.utc).isoformat(), choice.get(), str(values), result.get()))
+            records[:] = records[-5000:]
+            try:
+                save_history(records)
+            except OSError as error:
+                messagebox.showwarning("History", f"Could not save history: {error}")
         except (ValueError, ArithmeticError) as error:
             result.set(f"{tr('Error')}: {error}")
 
@@ -156,6 +164,10 @@ def run() -> None:
     def clear_history():
         history.delete(0, tk.END)
         records.clear()
+        try:
+            save_history(records)
+        except OSError as error:
+            messagebox.showerror("History", str(error))
 
     def export_csv():
         if not records:
