@@ -37,3 +37,27 @@ def test_rlc_initial_conditions_and_waveform_lengths():
 def test_invalid_transient_inputs(kwargs):
     with pytest.raises(ValueError):
         simulate_series_transient(**kwargs)
+
+
+def test_sine_source_generates_periodic_excitation():
+    result = simulate_series_transient(
+        100, 0, 0.2, capacitance=100e-6, source_type="sine",
+        frequency_hz=50, source_amplitude=10, samples=2000)
+    assert result["source_type"] == "sine"
+    assert result["source_voltage_v"].max() == pytest.approx(10, abs=0.02)
+    assert result["source_voltage_v"].min() == pytest.approx(-10, abs=0.02)
+
+
+def test_square_source_respects_duty_cycle():
+    result = simulate_series_transient(
+        100, 0, 0.1, inductance=0.01, source_type="square",
+        frequency_hz=10, source_amplitude=5, duty_cycle=0.25, samples=1000)
+    assert result["source_type"] == "square"
+    assert set(np.unique(result["source_voltage_v"])) == {-5.0, 5.0}
+
+
+def test_invalid_source_type_and_duty_cycle_rejected():
+    with pytest.raises(ValueError, match="Source type"):
+        simulate_series_transient(10, 5, 1, capacitance=1e-3, source_type="triangle")
+    with pytest.raises(ValueError, match="duty cycle"):
+        simulate_series_transient(10, 5, 1, capacitance=1e-3, source_type="square", duty_cycle=1)
