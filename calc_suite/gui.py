@@ -84,8 +84,8 @@ def run() -> None:
     operations = {tr(key): value for key, value in OPERATIONS.items()}
     root = tk.Tk()
     root.title("Python Calculation Suite")
-    root.geometry("900x820")
-    root.minsize(620, 560)
+    root.geometry("1100x950")
+    root.minsize(800, 740)
     root.configure(bg="#101827")
     style = ttk.Style(root)
     style.theme_use("clam")
@@ -94,6 +94,7 @@ def run() -> None:
     style.configure("TCombobox", fieldbackground="#263449", foreground="white")
     style.configure("TButton", background="#087e8b", foreground="white", padding=12)
     style.map("TButton", background=[("active", "#0c9ba8")])
+    style.configure("Workspace.TButton", padding=5)
     style.configure("Result.TLabel", foreground="#5eead4", font=("Segoe UI", 20, "bold"))
     panel = ttk.Frame(root, padding=24)
     panel.pack(fill="both", expand=True)
@@ -190,18 +191,26 @@ def run() -> None:
     }
     navigation = ttk.LabelFrame(panel, text="Workspaces", padding=8)
     navigation.pack(fill="x", pady=8)
-    studio = tk.StringVar(value=next(iter(studios)))
-    ttk.Combobox(navigation, textvariable=studio, values=list(studios),
-                 state="readonly").pack(side="left", fill="x", expand=True)
 
-    def launch():
-        module, function = studios[studio.get()]
+    def launch(name):
+        module, function = studios[name]
         try:
             getattr(import_module("." + module, __package__), function)(root)
         except (ImportError, AttributeError) as error:
             messagebox.showerror("Workspace unavailable", str(error))
 
-    ttk.Button(navigation, text="Open", command=launch).pack(side="right", padx=6)
+    categories = {
+        "Mathematics": ("Matrix Studio", "Calculus Studio", "Graphing Studio", "Algebra Studio"),
+        "Engineering": ("Control Systems Studio", "Mechanical Engineering Studio"),
+        "Science & data": ("Statistics Studio", "Machine Learning Studio", "Physics Studio", "Chemistry Studio", "Unit Converter"),
+    }
+    for column, (category, names) in enumerate(categories.items()):
+        navigation.columnconfigure(column, weight=1)
+        group = ttk.Frame(navigation)
+        group.grid(row=0, column=column, sticky="nsew", padx=4)
+        ttk.Label(group, text=category).pack(anchor="w")
+        for name in names:
+            ttk.Button(group, text=name, style="Workspace.TButton", command=lambda n=name: launch(n)).pack(fill="x", pady=2)
     search = tk.StringVar()
     ttk.Label(panel, text="Search calculations").pack(anchor="w")
     ttk.Entry(panel, textvariable=search).pack(fill="x")
