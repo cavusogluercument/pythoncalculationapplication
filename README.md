@@ -68,6 +68,10 @@ Screenshots are captured from the actual Tkinter application on Linux using Xvfb
 
 Use **Export CSV** in the desktop application to save UTC timestamps, operation names, inputs and results in an Excel-compatible UTF-8 CSV file. History remains in memory until exported or cleared.
 
+## Matrix & Linear Algebra Studio
+
+Open **Matrix Studio** from the desktop application or run `python -m calc_suite.matrix_gui`. Enter 1–10 equations and unknowns, including exact fractions such as `1/3`. Gauss-Jordan elimination reports system classification, rank, reduced row echelon form and row operations.
+
 ## Linear algebra
 
 - 2×2 matrix determinant: `ad - bc`.
