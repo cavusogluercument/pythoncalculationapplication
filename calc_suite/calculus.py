@@ -61,3 +61,30 @@ def integral(expression, lower=None, upper=None):
 
 def limit(expression, point, direction="+-"):
     return sp.limit(parse(expression), X, parse(str(point)), dir=direction)
+
+
+def taylor(expression, center=0, order=5):
+    """Return a Taylor polynomial of the requested degree."""
+    if not isinstance(order, int) or not 0 <= order <= 20:
+        raise ValueError("Taylor degree must be between 0 and 20.")
+    point = parse(str(center))
+    if point.free_symbols:
+        raise ValueError("Expansion center must be constant.")
+    return sp.series(parse(expression), X, point, order + 1).removeO()
+
+
+def integral_explanation(expression):
+    """Explain supported elementary integration rules."""
+    expr = parse(expression)
+    terms = sp.Add.make_args(sp.expand(expr))
+    steps = []
+    for term in terms:
+        coefficient, power = term.as_coeff_exponent(X)
+        if not coefficient.has(X) and power.is_Rational:
+            if power == -1:
+                steps.append(f"Logarithm rule: {term} -> {coefficient}*log(Abs(x))")
+            else:
+                steps.append(f"Power rule: {term} -> {coefficient * X**(power+1)/(power+1)}")
+        else:
+            steps.append(f"Symbolic integration: {term} -> {sp.integrate(term, X)}")
+    return steps
