@@ -56,6 +56,7 @@ def open_studio(parent=None):
             cells.append(line)
 
     def calculate():
+        last_trace.clear()
         output.delete("1.0", "end")
         try:
             values = [[entry.get().strip() for entry in row] for row in cells]
