@@ -222,3 +222,7 @@ The main desktop window now provides a compact workspace selector and live calcu
 ## Unit Converter
 
 Run `python -m calc_suite.units_gui` or select Unit Converter from Workspaces. Supports length, mass, pressure, energy, speed, volume and temperature, including absolute-zero validation.
+
+## Windows portable build
+
+The Windows desktop build workflow packages the application with PyInstaller. After a successful run, download the `CalculationSuite-Windows-x64` artifact from GitHub Actions, extract the entire folder, and launch `CalculationSuite.exe`. This is a portable unsigned folder distribution, not an installer. The build checks startup but does not verify every packaged workspace.
