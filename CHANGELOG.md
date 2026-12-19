@@ -3,6 +3,12 @@
 ## 3.0.1 — Unreleased
 
 ### Added
+- Portable project JSON export/import with validated format marker and rollback if calculation import fails.
+- Project Manager import/export controls and calculation snapshot inspection.
+- Reusable project destination dialog and direct Transient Studio snapshot archiving.
+- Automated project round-trip and invalid-import tests.
+
+### Added
 - SQLite-backed Engineering Project Manager with project lifecycle operations and per-project JSON calculation snapshots.
 - Project Manager desktop workspace integrated into the main Engineering navigation.
 - Project-store validation, cascade deletion and archive lifecycle tests.
