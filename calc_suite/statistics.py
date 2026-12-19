@@ -45,3 +45,28 @@ def compare(x, y, method):
     else:
         raise ValueError("Unknown statistical method.")
     return {"statistic": float(result.statistic), "p_value": float(result.pvalue)}
+
+
+def normality(values):
+    x = data(values)
+    if not 3 <= x.size <= 5000 or np.ptp(x) == 0:
+        raise ValueError("Shapiro-Wilk requires 3–5000 nonconstant observations.")
+    result = stats.shapiro(x)
+    return {"statistic": result.statistic, "p_value": result.pvalue}
+
+
+def mean_interval(values, confidence=0.95):
+    x = data(values)
+    if not 0 < confidence < 1:
+        raise ValueError("Confidence must be between zero and one.")
+    mean = np.mean(x)
+    margin = stats.t.ppf((1+confidence)/2, x.size-1)*stats.sem(x)
+    return {"mean": mean, "lower": mean-margin, "upper": mean+margin}
+
+
+def anova(groups):
+    samples = [data(group) for group in groups]
+    if len(samples) < 2:
+        raise ValueError("Enter at least two groups.")
+    result = stats.f_oneway(*samples)
+    return {"statistic": result.statistic, "p_value": result.pvalue}
