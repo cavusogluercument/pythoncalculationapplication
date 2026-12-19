@@ -12,6 +12,7 @@ from matplotlib.figure import Figure
 from .transient_solver import simulate_series_transient
 from .engineering_report import generate_transient_report
 from .report_exports import export_transient_pdf, export_transient_xlsx
+from .project_integration import save_snapshot_dialog
 
 
 def open_studio():
@@ -199,6 +200,25 @@ def open_studio():
         except (RuntimeError, ValueError, OSError) as error:
             messagebox.showerror("Excel export", str(error))
 
+
+    def save_to_project():
+        result = getattr(window, "last_result", None)
+        if result is None:
+            messagebox.showinfo("Save to project", "Run a simulation first.")
+            return
+        snapshot = {}
+        for key, value in result.items():
+            if hasattr(value, "tolist"):
+                snapshot[key] = value.tolist()
+            elif isinstance(value, (str, int, float, bool)) or value is None:
+                snapshot[key] = value
+        calculation_id = save_snapshot_dialog(
+            window, title=f"{topology.get()} {source_type.get()} transient simulation",
+            module="Transient Simulation Studio",
+            parameters=getattr(window, "last_parameters", {}), results=snapshot)
+        if calculation_id:
+            summary.set(f"Saved calculation #{calculation_id} to project archive.")
+
     def export_png():
         path = filedialog.asksaveasfilename(defaultextension=".png",
                                              filetypes=[("PNG image", "*.png")])
@@ -214,6 +234,7 @@ def open_studio():
     ttk.Button(actions, text="HTML report", command=export_report).pack(side="left", expand=True, fill="x", padx=4)
     ttk.Button(actions, text="PDF", command=export_pdf).pack(side="left", expand=True, fill="x", padx=4)
     ttk.Button(actions, text="Excel", command=export_xlsx).pack(side="left", expand=True, fill="x", padx=4)
+    ttk.Button(actions, text="Save to project", command=save_to_project).pack(side="left", expand=True, fill="x", padx=4)
     simulate()
     window.mainloop()
 
