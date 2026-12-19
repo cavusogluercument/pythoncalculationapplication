@@ -192,3 +192,13 @@ Calculus Studio includes rule-labelled solution outlines for derivatives, indefi
 
 ### Matrix Studio — interactive Gauss-Jordan trace
 The Gauss-Jordan solver records the augmented matrix before elimination and after each row operation. Use **Step viewer** to move backward and forward through row swaps, pivot normalization and elimination, inspecting the exact rational matrix at each stage.
+
+
+### Integral Visualizer
+Launch **Mathematics → Integral Visualizer** from the main desktop application, or run:
+
+```bash
+python -m calc_suite.integral_visualizer_gui
+```
+
+Enter a function and finite integration bounds to view the curve, signed area, exact symbolic integral, and left/right/midpoint Riemann approximation. Change the rectangle count to explore approximation error. Export the plot to PNG or PDF, or save the numeric curve and summary to an engineering project.
