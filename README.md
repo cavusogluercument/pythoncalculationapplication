@@ -41,6 +41,17 @@ python -m calc_suite.gui
 
 Includes twenty calculation options, input validation, in-memory session history, clipboard result copying, history clearing and Enter-key calculation. The desktop interface uses a dark navy and teal visual identity. Linux users may need to install the system Python Tkinter package.
 
+## Turkish interface / Türkçe arayüz
+
+Windows PowerShell:
+
+```powershell
+$env:CALC_SUITE_LANG = "tr"
+python -m calc_suite.gui
+```
+
+Linux/macOS: `CALC_SUITE_LANG=tr python -m calc_suite.gui`. English is the default. Calculation engine error details remain in English.
+
 ## Desktop screenshots
 
 [![Desktop screenshots](https://github.com/cavusogluercument/pythoncalculationapplication/actions/workflows/screenshots.yml/badge.svg)](https://github.com/cavusogluercument/pythoncalculationapplication/actions/workflows/screenshots.yml)
