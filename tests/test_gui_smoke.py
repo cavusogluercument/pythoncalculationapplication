@@ -17,6 +17,7 @@ WORKSPACES = [
     ("mechanical_gui", "open_mechanical"),
     ("physics_gui", "open_physics"),
     ("chemistry_gui", "open_chemistry"),
+    ("units_gui", "open_units"),
 ]
 
 
