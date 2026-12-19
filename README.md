@@ -165,3 +165,7 @@ MIT — see [LICENSE](LICENSE).
 ## Author
 
 [Ercüment Çavuşoğlu](https://github.com/cavusogluercument)
+
+## Publishing a release
+
+A version tag matching `v*` triggers `.github/workflows/release.yml`. The workflow reruns tests and Ruff, builds and smoke-tests the Windows portable application, then creates a GitHub Release with `CalculationSuite-Windows-x64.zip`. To publish, create and push the version tag (for example, `v3.0.0`) after reviewing the release notes. A tag push is the publishing trigger; creating the workflow alone does not publish a release.
