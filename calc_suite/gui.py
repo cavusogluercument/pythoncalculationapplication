@@ -211,6 +211,12 @@ def run() -> None:
         open_ml(root)
 
     ttk.Button(panel, text="Machine Learning Studio", command=launch_ml).pack(fill="x", pady=4)
+    def launch_mechanical():
+        from .mechanical_gui import open_mechanical
+
+        open_mechanical(root)
+
+    ttk.Button(panel, text="Mechanical Engineering Studio", command=launch_mechanical).pack(fill="x", pady=4)
     root.bind("<Return>", lambda _event: calculate())
     rebuild()
     root.mainloop()
