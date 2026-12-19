@@ -3,6 +3,13 @@
 ## 3.0.1 — Unreleased
 
 ### Added
+- Project archive actions for three-phase power, transformer and power-quality analysis.
+- NumPy-aware JSON normalization for calculation snapshots, including harmonic spectrum arrays.
+
+### Fixed
+- Project snapshot serialization now converts array/scalar-like numeric values before strict JSON persistence.
+
+### Added
 - Portable project JSON export/import with validated format marker and rollback if calculation import fails.
 - Project Manager import/export controls and calculation snapshot inspection.
 - Reusable project destination dialog and direct Transient Studio snapshot archiving.
