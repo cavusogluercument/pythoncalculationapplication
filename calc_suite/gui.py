@@ -176,6 +176,12 @@ def run() -> None:
         open_graph(root)
 
     ttk.Button(panel, text="Graphing Studio", command=launch_graph).pack(fill="x", pady=4)
+    def launch_algebra():
+        from .algebra_gui import open_algebra
+
+        open_algebra(root)
+
+    ttk.Button(panel, text="Algebra Studio", command=launch_algebra).pack(fill="x", pady=4)
     root.bind("<Return>", lambda _event: calculate())
     rebuild()
     root.mainloop()
