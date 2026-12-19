@@ -20,8 +20,8 @@ def open_algebra(parent=None):
     ttk.Combobox(panel, textvariable=mode, state="readonly", values=(
         "Solve equation", "Polynomial roots", "Linear system (one equation per line)", "Factor", "Expand", "Simplify", "Partial fractions"
     )).pack(fill="x", pady=8)
-    entry = ttk.Entry(panel)
-    entry.insert(0, "x^2-5*x+6=0\\n# For linear systems, enter one equation per line.")
+    entry = tk.Text(panel, height=4, bg="#1c293b", fg="#e5edf8", insertbackground="white")
+    entry.insert("1.0", "x^2-5*x+6=0")
     entry.pack(fill="x", pady=8)
     output = tk.Text(panel, bg="#1c293b", fg="#e5edf8", wrap="word")
 
@@ -30,7 +30,7 @@ def open_algebra(parent=None):
         try:
             operation = mode.get()
             if operation == "Polynomial roots":
-                roots, factor, degree = solve_polynomial(entry.get())
+                roots, factor, degree = solve_polynomial(entry.get("1.0", "end-1c"))
                 result = f"Degree: {degree}\\nFactorization: {factor}\\nRoots: {roots}"
             elif operation == "Linear system (one equation per line)":
                 equations = [line.strip() for line in entry.get().splitlines() if line.strip()]
