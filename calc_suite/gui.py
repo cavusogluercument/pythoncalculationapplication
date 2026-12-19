@@ -174,61 +174,43 @@ def run() -> None:
         root.clipboard_clear()
         root.clipboard_append(result.get())
 
-    ttk.Button(footer, text="Matrix Studio", command=lambda: open_studio(root)).pack(side="left", padx=8)
-    def launch_calculus():
-        from .calculus_gui import open_calculus
+    from importlib import import_module
 
-        open_calculus(root)
+    studios = {
+        "Matrix Studio": ("matrix_gui", "open_studio"),
+        "Calculus Studio": ("calculus_gui", "open_calculus"),
+        "Graphing Studio": ("graph_gui", "open_graph"),
+        "Algebra Studio": ("algebra_gui", "open_algebra"),
+        "Control Systems Studio": ("control_gui", "open_control"),
+        "Statistics Studio": ("statistics_gui", "open_statistics"),
+        "Machine Learning Studio": ("ml_gui", "open_ml"),
+        "Mechanical Engineering Studio": ("mechanical_gui", "open_mechanical"),
+        "Physics Studio": ("physics_gui", "open_physics"),
+        "Chemistry Studio": ("chemistry_gui", "open_chemistry"),
+    }
+    navigation = ttk.LabelFrame(panel, text="Workspaces", padding=8)
+    navigation.pack(fill="x", pady=8)
+    studio = tk.StringVar(value=next(iter(studios)))
+    ttk.Combobox(navigation, textvariable=studio, values=list(studios),
+                 state="readonly").pack(side="left", fill="x", expand=True)
 
-    ttk.Button(panel, text="Calculus Studio", command=launch_calculus).pack(fill="x", pady=4)
-    def launch_graph():
-        from .graph_gui import open_graph
+    def launch():
+        module, function = studios[studio.get()]
+        try:
+            getattr(import_module("." + module, __package__), function)(root)
+        except (ImportError, AttributeError) as error:
+            messagebox.showerror("Workspace unavailable", str(error))
 
-        open_graph(root)
+    ttk.Button(navigation, text="Open", command=launch).pack(side="right", padx=6)
+    search = tk.StringVar()
+    ttk.Label(panel, text="Search calculations").pack(anchor="w")
+    ttk.Entry(panel, textvariable=search).pack(fill="x")
 
-    ttk.Button(panel, text="Graphing Studio", command=launch_graph).pack(fill="x", pady=4)
-    def launch_algebra():
-        from .algebra_gui import open_algebra
+    def filter_operations(*_args):
+        query = search.get().casefold().strip()
+        selector.configure(values=[name for name in operations if query in name.casefold()])
 
-        open_algebra(root)
-
-    ttk.Button(panel, text="Algebra Studio", command=launch_algebra).pack(fill="x", pady=4)
-    def launch_control():
-        from .control_gui import open_control
-
-        open_control(root)
-
-    ttk.Button(panel, text="Control Systems Studio", command=launch_control).pack(fill="x", pady=4)
-    def launch_statistics():
-        from .statistics_gui import open_statistics
-
-        open_statistics(root)
-
-    ttk.Button(panel, text="Statistics Studio", command=launch_statistics).pack(fill="x", pady=4)
-    def launch_ml():
-        from .ml_gui import open_ml
-
-        open_ml(root)
-
-    ttk.Button(panel, text="Machine Learning Studio", command=launch_ml).pack(fill="x", pady=4)
-    def launch_mechanical():
-        from .mechanical_gui import open_mechanical
-
-        open_mechanical(root)
-
-    ttk.Button(panel, text="Mechanical Engineering Studio", command=launch_mechanical).pack(fill="x", pady=4)
-    def launch_physics():
-        from .physics_gui import open_physics
-
-        open_physics(root)
-
-    def launch_chemistry():
-        from .chemistry_gui import open_chemistry
-
-        open_chemistry(root)
-
-    ttk.Button(panel, text="Physics Studio", command=launch_physics).pack(fill="x", pady=4)
-    ttk.Button(panel, text="Chemistry Studio", command=launch_chemistry).pack(fill="x", pady=4)
+    search.trace_add("write", filter_operations)
     root.bind("<Return>", lambda _event: calculate())
     rebuild()
     root.mainloop()
