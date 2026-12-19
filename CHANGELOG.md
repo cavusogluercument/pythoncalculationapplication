@@ -3,6 +3,10 @@
 ## 3.0.1 — Unreleased
 
 ### Added
+- HTML engineering report generator for transient simulations, including model summary, supplied input parameters, waveform plot and engineering-use disclaimer.
+- Transient Studio report export action and automated report-generation tests.
+
+### Added
 - Transient Studio supports step, sinusoidal and square-wave source excitation, configurable frequency/amplitude/offset and square-wave duty cycle.
 - Interactive Matplotlib navigation toolbar, nearest-sample cursor readout, CSV waveform export and PNG plot export.
 - Regression tests for sinusoidal and square-wave excitation and invalid source configuration.
