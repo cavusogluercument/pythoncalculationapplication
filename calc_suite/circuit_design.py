@@ -1,9 +1,10 @@
-"""Serializable schematic model and DC netlist compiler for Circuit Designer."""
+"""Serializable schematic model and circuit netlist compiler for Circuit Designer."""
 
 from dataclasses import asdict, dataclass
 import json
 
 from .circuit_solver import solve_dc
+from .ac_circuit_solver import solve_ac
 
 
 @dataclass
@@ -19,7 +20,7 @@ class Component:
 class CircuitDesign:
     """Grid-based two-terminal schematic model. Node IDs define electrical nets."""
 
-    ALLOWED = {"resistor", "current_source", "voltage_source"}
+    ALLOWED = {"resistor", "capacitor", "inductor", "current_source", "voltage_source"}
 
     def __init__(self):
         self.components = []
@@ -32,8 +33,8 @@ class CircuitDesign:
         if not node_a or not node_b or node_a == node_b:
             raise ValueError("A component must connect two distinct named nodes.")
         component = Component(kind, str(node_a), str(node_b), float(value), int(x), int(y))
-        if kind == "resistor" and component.value <= 0:
-            raise ValueError("Resistance must be positive.")
+        if kind in {"resistor", "capacitor", "inductor"} and component.value <= 0:
+            raise ValueError(f"{kind.capitalize()} value must be positive.")
         self.components.append(component)
         return component
 
@@ -84,6 +85,8 @@ class CircuitDesign:
             raise ValueError(f"Ground node '{ground}' is not connected to a component.")
         resistors, current_sources, voltage_sources = [], [], []
         for item in self.components:
+            if item.kind in {"capacitor", "inductor"}:
+                raise ValueError("DC operating-point analysis does not support capacitors or inductors. Use AC analysis or transient analysis when available.")
             row = (item.node_a, item.node_b, item.value)
             if item.kind == "resistor":
                 resistors.append(row)
@@ -93,10 +96,25 @@ class CircuitDesign:
                 voltage_sources.append(row)
         return solve_dc(nodes, resistors, current_sources, voltage_sources, ground=ground)
 
+    def solve_ac(self, frequency_hz):
+        nodes = sorted({node for item in self.components for node in (item.node_a, item.node_b)})
+        if not nodes:
+            raise ValueError("Place at least one component before solving.")
+        ground = self.ground_node or "0"
+        if ground not in nodes:
+            raise ValueError(f"Ground node '{ground}' is not connected to a component.")
+        groups = {kind: [] for kind in self.ALLOWED}
+        for item in self.components:
+            groups[item.kind].append((item.node_a, item.node_b, item.value))
+        return solve_ac(nodes, frequency_hz, resistors=groups["resistor"],
+                        inductors=groups["inductor"], capacitors=groups["capacitor"],
+                        current_sources=groups["current_source"],
+                        voltage_sources=groups["voltage_source"], ground=ground)
+
     def netlist(self):
         lines = ["* Python Calculation Suite DC netlist"]
         for index, item in enumerate(self.components, 1):
-            prefix = {"resistor": "R", "current_source": "I", "voltage_source": "V"}[item.kind]
+            prefix = {"resistor": "R", "capacitor": "C", "inductor": "L", "current_source": "I", "voltage_source": "V"}[item.kind]
             lines.append(f"{prefix}{index} {item.node_a} {item.node_b} {item.value:g}")
         if self.ground_node:
             lines.append(f".ground {self.ground_node}")
