@@ -1,7 +1,6 @@
 """Run the Python Calculation Suite."""
 
-from calc_suite.cli import run
-
+from calc_suite import cli
 
 if __name__ == "__main__":
-    run()
+    cli.run()
