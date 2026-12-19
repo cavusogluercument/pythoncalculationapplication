@@ -6,6 +6,7 @@ from tkinter import ttk
 import sympy as sp
 
 from .algebra import calculate
+from .equation_solver import solve_linear_system, solve_polynomial
 
 
 def open_algebra(parent=None):
@@ -17,18 +18,27 @@ def open_algebra(parent=None):
     ttk.Label(panel, text="ALGEBRA STUDIO", font=("Segoe UI", 20, "bold")).pack(anchor="w")
     mode = tk.StringVar(value="Solve equation")
     ttk.Combobox(panel, textvariable=mode, state="readonly", values=(
-        "Solve equation", "Factor", "Expand", "Simplify", "Partial fractions"
+        "Solve equation", "Polynomial roots", "Linear system (one equation per line)", "Factor", "Expand", "Simplify", "Partial fractions"
     )).pack(fill="x", pady=8)
     entry = ttk.Entry(panel)
-    entry.insert(0, "x^2-5*x+6=0")
+    entry.insert(0, "x^2-5*x+6=0\\n# For linear systems, enter one equation per line.")
     entry.pack(fill="x", pady=8)
     output = tk.Text(panel, bg="#1c293b", fg="#e5edf8", wrap="word")
 
     def run():
         output.delete("1.0", "end")
         try:
-            result = calculate(mode.get(), entry.get())
-            output.insert("end", sp.pretty(result) + "\n\n" + str(result))
+            operation = mode.get()
+            if operation == "Polynomial roots":
+                roots, factor, degree = solve_polynomial(entry.get())
+                result = f"Degree: {degree}\\nFactorization: {factor}\\nRoots: {roots}"
+            elif operation == "Linear system (one equation per line)":
+                equations = [line.strip() for line in entry.get().splitlines() if line.strip()]
+                solution, matrix, vector = solve_linear_system(equations)
+                result = f"Matrix A:\\n{sp.pretty(matrix)}\\n\\nVector b:\\n{sp.pretty(vector)}\\n\\nSolution: {solution}"
+            else:
+                result = sp.pretty(calculate(operation, entry.get())) + "\\n\\n" + str(calculate(operation, entry.get()))
+            output.insert("end", str(result))
         except (ValueError, SyntaxError, ArithmeticError, NotImplementedError) as error:
             output.insert("end", f"Error: {error}")
 
