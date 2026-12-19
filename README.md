@@ -194,3 +194,5 @@ The desktop calculator includes series RLC complex impedance, balanced three-pha
 Run `python -m calc_suite.control_gui`. Enter numerator and denominator coefficients in descending powers of s. View Bode magnitude and phase in Hz, denominator poles and strict left-half-plane stability. This is a continuous-time transfer-function tool; it does not cancel common factors or compute closed-loop margins.
 
 Control Systems Studio also provides step and strictly proper impulse responses, sampled Nyquist plots, and approximate rise time, 2% settling time and overshoot for stable systems with nonzero DC gain. Metrics depend on simulation duration and sampling; Nyquist plots are not an automated stability criterion.
+
+The PID / Root Locus workspace simulates ideal PID unity negative feedback and samples plant roots for nonnegative proportional gains. It does not implement derivative filtering, actuator saturation, automatic tuning or branch tracking.
