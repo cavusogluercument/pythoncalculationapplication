@@ -2,6 +2,10 @@
 
 ## 3.0.1 — Unreleased
 
+### Added
+- Persistent local calculation history with a 5,000-record cap and resilient JSON loading.
+- Graphing Studio support for estimated curve intersections and CSV data export.
+
 ### Changed
 - Improved dark-theme combobox styling and calculation search placement.
 - Updated desktop screenshots and clarified their scope in the README.
