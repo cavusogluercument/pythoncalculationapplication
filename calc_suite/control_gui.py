@@ -1,14 +1,21 @@
 """Control systems frequency response workspace."""
 
 import tkinter as tk
-
-import numpy as np
 from tkinter import ttk
 
+import numpy as np
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
 
-from .control import analyze, impulse_response, nyquist, pid_closed_loop, root_locus, step_metrics, step_response
+from .control import (
+    analyze,
+    impulse_response,
+    nyquist,
+    pid_closed_loop,
+    root_locus,
+    step_metrics,
+    step_response,
+)
 
 
 def open_control(parent=None):
