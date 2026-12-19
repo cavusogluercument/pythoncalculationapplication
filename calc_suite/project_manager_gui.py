@@ -1,7 +1,7 @@
 """Desktop project manager for the Python Calculation Suite."""
 
 import tkinter as tk
-from tkinter import messagebox, simpledialog, ttk
+from tkinter import filedialog, messagebox, simpledialog, ttk
 
 from .project_store import ProjectStore
 
@@ -121,6 +121,37 @@ def open_project_manager(parent=None, store=None):
         refresh()
         status.set("Project archived. It remains stored and can be recovered through the database API.")
 
+
+    def export_project():
+        item = selected_project()
+        if not item:
+            messagebox.showinfo("Export", "Select a project first.", parent=window)
+            return
+        path = filedialog.asksaveasfilename(parent=window, defaultextension=".json",
+            initialfile="project_export.json",
+            filetypes=[("Calculation Suite project", "*.json")])
+        if not path:
+            return
+        try:
+            database.export_project(item["id"], path)
+            status.set("Project exported: " + path)
+        except (OSError, ValueError, KeyError) as error:
+            messagebox.showerror("Export", str(error), parent=window)
+
+    def import_project():
+        path = filedialog.askopenfilename(parent=window,
+            filetypes=[("Calculation Suite project", "*.json")])
+        if not path:
+            return
+        try:
+            project_id = database.import_project(path)
+            refresh()
+            projects.selection_set(str(project_id))
+            show_project()
+            status.set("Project imported: " + path)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            messagebox.showerror("Import", str(error), parent=window)
+
     def delete():
         item = selected_project()
         if not item:
@@ -138,6 +169,10 @@ def open_project_manager(parent=None, store=None):
     ttk.Button(actions, text="Rename", command=rename).pack(side="left", fill="x", expand=True, padx=3)
     ttk.Button(actions, text="Archive", command=archive_project).pack(side="left", fill="x", expand=True)
     ttk.Button(actions, text="Delete", command=delete).pack(side="left", fill="x", expand=True, padx=(3, 0))
+    transfer = ttk.Frame(left)
+    transfer.pack(fill="x", pady=(6, 0))
+    ttk.Button(transfer, text="Import JSON", command=import_project).pack(side="left", fill="x", expand=True)
+    ttk.Button(transfer, text="Export JSON", command=export_project).pack(side="left", fill="x", expand=True, padx=(4, 0))
     projects.bind("<<TreeviewSelect>>", show_project)
     refresh()
     if parent is None:
