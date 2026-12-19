@@ -58,7 +58,7 @@ def quadratic_roots(a: float, b: float, c: float) -> tuple[complex, complex]:
 
 def combinations(n: int, r: int) -> int:
     if isinstance(n, bool) or isinstance(r, bool) or not isinstance(n, int) or not isinstance(r, int):
-        raise ValueError("n and r must be integers.")
+        raise TypeError("n and r must be integers.")
     if n < 0 or r < 0 or r > n:
         raise ValueError("Require n >= 0 and 0 <= r <= n.")
     return math.comb(n, r)
