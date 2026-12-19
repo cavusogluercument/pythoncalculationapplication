@@ -7,10 +7,15 @@ import tkinter as tk
 from datetime import datetime, timezone
 from tkinter import filedialog, messagebox, ttk
 
-from . import core, engineering, linear, science
+from . import core, electrical, engineering, linear, science
 from .matrix_gui import open_studio
 
 OPERATIONS = {
+    "Series RLC impedance": (electrical.rlc_impedance, ("Resistance (Ω)", "Inductance (H)", "Capacitance (F)", "Frequency (Hz)"), "Ω"),
+    "Three-phase active power": (electrical.three_phase_power, ("Line voltage (V)", "Line current (A)", "Power factor"), "W"),
+    "Transformer voltage": (electrical.transformer_voltage, ("Primary voltage (V)", "Primary turns", "Secondary turns"), "V"),
+    "Voltage divider": (electrical.voltage_divider, ("Voltage (V)", "R1 (Ω)", "R2 (Ω)"), "V"),
+    "Capacitor energy": (electrical.capacitor_energy, ("Capacitance (F)", "Voltage (V)"), "J"),
     "Kinetic energy": (science.kinetic_energy, ("Mass (kg)", "Velocity (m/s)"), "J"),
     "Ideal gas pressure": (science.ideal_gas_pressure, ("Moles", "Temperature (K)", "Volume (m³)"), "Pa"),
     "Logarithm": (science.logarithm, ("Value", "Base"), ""),
@@ -37,6 +42,12 @@ OPERATIONS = {
 
 
 TR = {
+    "Series RLC impedance": "Seri RLC empedansı", "Three-phase active power": "Üç faz aktif güç",
+    "Transformer voltage": "Transformatör gerilimi", "Voltage divider": "Gerilim bölücü",
+    "Capacitor energy": "Kondansatör enerjisi", "Frequency (Hz)": "Frekans (Hz)",
+    "Line voltage (V)": "Hat gerilimi (V)", "Line current (A)": "Hat akımı (A)",
+    "Power factor": "Güç faktörü", "Primary voltage (V)": "Primer gerilim (V)",
+    "Primary turns": "Primer sarım", "Secondary turns": "Sekonder sarım",
     "Matrix determinant": "Matris determinantı", "Linear system": "Lineer denklem sistemi",
     "Kinetic energy": "Kinetik enerji", "Ideal gas pressure": "İdeal gaz basıncı",
     "Logarithm": "Logaritma", "Sine": "Sinüs", "Cosine": "Kosinüs",
