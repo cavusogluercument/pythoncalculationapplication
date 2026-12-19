@@ -3,6 +3,11 @@
 ## 3.0.1 — Unreleased
 
 ### Added
+- SQLite-backed Engineering Project Manager with project lifecycle operations and per-project JSON calculation snapshots.
+- Project Manager desktop workspace integrated into the main Engineering navigation.
+- Project-store validation, cascade deletion and archive lifecycle tests.
+
+### Added
 - Optional ReportLab PDF and openpyxl Excel exports for transient simulation results.
 - Excel workbook includes summary, parameter list, sample-by-sample waveform data and a voltage chart.
 - Transient Studio exposes HTML, PDF and Excel report actions.
