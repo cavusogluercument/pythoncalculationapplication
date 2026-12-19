@@ -7,6 +7,7 @@ import sympy as sp
 
 from .calculus import X, derivative, integral, integral_explanation, limit, parse, taylor
 from .formula_tools import derivative_steps, to_latex
+from .project_integration import save_snapshot_dialog
 
 
 def open_calculus(parent=None):
@@ -93,6 +94,22 @@ def open_calculus(parent=None):
     ttk.Button(actions, text="Calculate", command=calculate).pack(side="left", fill="x", expand=True)
     ttk.Button(actions, text="Copy LaTeX", command=copy_latex).pack(side="left", padx=5)
     ttk.Button(actions, text="Derivative steps", command=show_derivative_steps).pack(side="left")
+
+    def save_to_project():
+        result_text = output.get("1.0", "end").strip()
+        if not result_text:
+            messagebox.showinfo("Save to project", "Calculate a result first.", parent=window)
+            return
+        calculation_id = save_snapshot_dialog(
+            window, title=mode.get() + ": " + expression.get(),
+            module="Calculus Studio",
+            parameters={"expression": expression.get(), "operation": mode.get(),
+                        "lower": lower.get(), "upper_or_degree": upper.get()},
+            results={"display": result_text})
+        if calculation_id:
+            status.set("Saved calculation #" + str(calculation_id) + " to project archive.")
+
+    ttk.Button(actions, text="Save to project", command=save_to_project).pack(side="left", padx=5)
     output.pack(fill="both", expand=True)
     if parent is None:
         window.mainloop()
