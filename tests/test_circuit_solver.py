@@ -18,9 +18,8 @@ def test_current_source_into_resistor():
 
 
 def test_series_voltage_sources():
-    result = solve_dc(["0", "n1", "n2"], [],
-                      voltage_sources=[("n1", "0", 5), ("n2", "n1", 3)],
-                      resistors=[("n2", "0", 1000)])
+    result = solve_dc(["0", "n1", "n2"], [("n2", "0", 1000)],
+                      voltage_sources=[("n1", "0", 5), ("n2", "n1", 3)])
     assert result["node_voltages"]["n1"] == pytest.approx(5)
     assert result["node_voltages"]["n2"] == pytest.approx(8)
 
