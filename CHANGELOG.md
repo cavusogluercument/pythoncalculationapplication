@@ -3,6 +3,11 @@
 ## 3.0.1 — Unreleased
 
 ### Added
+- Transient Studio supports step, sinusoidal and square-wave source excitation, configurable frequency/amplitude/offset and square-wave duty cycle.
+- Interactive Matplotlib navigation toolbar, nearest-sample cursor readout, CSV waveform export and PNG plot export.
+- Regression tests for sinusoidal and square-wave excitation and invalid source configuration.
+
+### Added
 - Transient Simulation Studio for series RC, RL and RLC DC-step responses, including configurable initial conditions and time-domain voltage/current plots.
 - SciPy solve_ivp-based transient solver with RC/RL analytical-response regression tests.
 
