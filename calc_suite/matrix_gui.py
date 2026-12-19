@@ -4,6 +4,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from .matrix import cramer, determinant, inverse, solve
+from .matrix_analysis import eigen_analysis, lu_decomposition, matrix_rank, qr_decomposition, trace
 
 
 def open_studio(parent=None):
@@ -26,7 +27,7 @@ def open_studio(parent=None):
     output = tk.Text(panel, bg="#1c293b", fg="#e5edf8", wrap="word", height=16)
     cells = []
     method = tk.StringVar(value="Gauss-Jordan")
-    ttk.Combobox(controls, textvariable=method, values=("Gauss-Jordan", "Cramer", "Determinant", "Inverse"), state="readonly", width=15).pack(side="right")
+    ttk.Combobox(controls, textvariable=method, values=("Gauss-Jordan", "Cramer", "Determinant", "Inverse", "LU decomposition", "QR decomposition", "Eigenvalues / eigenvectors", "Rank", "Trace"), state="readonly", width=15).pack(side="right")
 
     def build():
         try:
@@ -57,6 +58,21 @@ def open_studio(parent=None):
             values = [[entry.get().strip() for entry in row] for row in cells]
             matrix = [row[:-1] for row in values]
             rhs = [row[-1] for row in values]
+            if method.get() in ("LU decomposition", "QR decomposition", "Eigenvalues / eigenvectors", "Rank", "Trace"):
+                if method.get() == "LU decomposition":
+                    permutation, lower, upper = lu_decomposition(matrix)
+                    output.insert("end", f"Permutation swaps: {permutation}\\nL matrix:\\n{lower}\\n\\nU matrix:\\n{upper}")
+                elif method.get() == "QR decomposition":
+                    q, r = qr_decomposition(matrix)
+                    output.insert("end", f"Q matrix:\\n{q}\\n\\nR matrix:\\n{r}")
+                elif method.get() == "Eigenvalues / eigenvectors":
+                    eigenvalues, eigenvectors = eigen_analysis(matrix)
+                    output.insert("end", f"Eigenvalues (multiplicities):\\n{eigenvalues}\\n\\nEigenvectors (eigenvalue, multiplicity, basis):\\n{eigenvectors}")
+                elif method.get() == "Rank":
+                    output.insert("end", f"Rank: {matrix_rank(matrix)}")
+                else:
+                    output.insert("end", f"Trace: {trace(matrix)}")
+                return
             if method.get() == "Determinant":
                 output.insert("end", str(determinant(matrix)))
                 return
