@@ -3,6 +3,15 @@
 ## 3.0.1 — Unreleased
 
 ### Added
+- Optional ReportLab PDF and openpyxl Excel exports for transient simulation results.
+- Excel workbook includes summary, parameter list, sample-by-sample waveform data and a voltage chart.
+- Transient Studio exposes HTML, PDF and Excel report actions.
+
+### Fixed
+- Corrected the series voltage-source circuit solver regression test argument order.
+- Added sampled curve-intersection estimation used by Graphing Studio.
+
+### Added
 - HTML engineering report generator for transient simulations, including model summary, supplied input parameters, waveform plot and engineering-use disclaimer.
 - Transient Studio report export action and automated report-generation tests.
 
