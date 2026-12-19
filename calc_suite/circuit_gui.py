@@ -5,6 +5,7 @@ from tkinter import messagebox, ttk
 
 from .circuit_solver import solve_dc
 
+from .project_integration import save_snapshot_dialog
 
 def open_studio(parent=None):
     window = tk.Toplevel(parent) if parent else tk.Tk()
