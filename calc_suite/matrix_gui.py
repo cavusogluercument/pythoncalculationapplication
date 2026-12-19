@@ -28,6 +28,7 @@ def open_studio(parent=None):
     grid.pack(pady=10)
     output = tk.Text(panel, bg="#1c293b", fg="#e5edf8", wrap="word", height=16)
     cells = []
+    last_trace = []
     method = tk.StringVar(value="Gauss-Jordan")
     ttk.Combobox(controls, textvariable=method, values=("Gauss-Jordan", "Cramer", "Determinant", "Inverse", "LU decomposition", "QR decomposition", "Eigenvalues / eigenvectors", "Rank", "Trace"), state="readonly", width=15).pack(side="right")
 
@@ -87,6 +88,7 @@ def open_studio(parent=None):
                     output.insert("end", f"x{i} = {value}\n")
                 return
             result = solve(matrix, rhs)
+            last_trace[:] = result.get("trace", [])
             output.insert("end", f"Status: {result['status']}\nRank: {result['rank']}\n")
             if result["solution"] is not None:
                 for i, value in enumerate(result["solution"], 1):
@@ -98,6 +100,51 @@ def open_studio(parent=None):
         except (ValueError, ZeroDivisionError) as error:
             output.insert("end", f"Error: {error}")
 
+
+
+    def show_step_viewer():
+        if not last_trace:
+            messagebox.showinfo("Step viewer", "Run Gauss-Jordan first.", parent=window)
+            return
+        viewer = tk.Toplevel(window)
+        viewer.title("Gauss-Jordan — Step-by-step")
+        viewer.geometry("720x520")
+        viewer.configure(bg="#101827")
+        heading = ttk.Label(viewer, text="GAUSS-JORDAN STEP VIEWER",
+                            font=("Segoe UI", 16, "bold"))
+        heading.pack(anchor="w", padx=16, pady=(16, 8))
+        counter = tk.StringVar()
+        operation = tk.StringVar()
+        ttk.Label(viewer, textvariable=counter).pack(anchor="w", padx=16)
+        ttk.Label(viewer, textvariable=operation, wraplength=680).pack(anchor="w", padx=16, pady=8)
+        matrix_view = tk.Text(viewer, bg="#1c293b", fg="#e5edf8",
+                              font=("Consolas", 12), wrap="none", height=12)
+        matrix_view.pack(fill="both", expand=True, padx=16, pady=8)
+        index = [0]
+
+        def render():
+            item = last_trace[index[0]]
+            counter.set(f"Step {index[0] + 1} of {len(last_trace)}")
+            operation.set(item["operation"])
+            matrix_view.delete("1.0", "end")
+            matrix_view.insert("end", "Augmented matrix [A | b]\\n\\n")
+            for row in item["matrix"]:
+                matrix_view.insert("end", "  [ " + "   ".join(str(value) for value in row) + " ]\\n")
+            previous.configure(state="normal" if index[0] else "disabled")
+            following.configure(state="normal" if index[0] < len(last_trace) - 1 else "disabled")
+
+        controls = ttk.Frame(viewer)
+        controls.pack(fill="x", padx=16, pady=12)
+        previous = ttk.Button(controls, text="← Previous", command=lambda: move(-1))
+        previous.pack(side="left")
+        following = ttk.Button(controls, text="Next →", command=lambda: move(1))
+        following.pack(side="left", padx=8)
+
+        def move(delta):
+            index[0] = max(0, min(len(last_trace) - 1, index[0] + delta))
+            render()
+
+        render()
 
     def save_to_project():
         result_text = output.get("1.0", "end").strip()
@@ -114,6 +161,7 @@ def open_studio(parent=None):
                                    parent=window)
 
     ttk.Button(controls, text="Resize matrix", command=build).pack(side="left", padx=12)
+    ttk.Button(controls, text="Step viewer", command=show_step_viewer).pack(side="left", padx=4)
     ttk.Button(controls, text="Save to project", command=save_to_project).pack(side="left", padx=4)
     ttk.Button(panel, text="Calculate", command=calculate).pack(fill="x", pady=8)
     output.pack(fill="both", expand=True)
