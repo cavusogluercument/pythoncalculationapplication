@@ -3,6 +3,11 @@
 ## 3.0.1 — Unreleased
 
 ### Added
+- Rule-labelled step-by-step explanations in Calculus Studio for derivatives, integrals, limits and Taylor polynomials.
+- Taylor coefficient breakdown and definite-integral evaluation using the Fundamental Theorem of Calculus.
+- Regression tests for calculus explanation output.
+
+### Added
 - Project-wide PDF reports with project metadata, calculation index, inputs and archived results.
 - Project-wide Excel workbooks with project summary, module counts and structured calculation archive.
 - PDF and Excel export controls in Engineering Project Manager.
