@@ -1,11 +1,12 @@
 """Interactive time-domain transient analysis for series RC, RL and RLC circuits."""
 
+import csv
 import tkinter as tk
-from tkinter import messagebox, ttk
+from tkinter import filedialog, messagebox, ttk
 
 import matplotlib
 matplotlib.use("TkAgg")
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
 
 from .transient_solver import simulate_series_transient
@@ -32,11 +33,23 @@ def open_studio():
         "Samples": tk.StringVar(value="1000"),
     }
     topology = tk.StringVar(value="RLC")
+    source_type = tk.StringVar(value="step")
+    frequency = tk.StringVar(value="50")
+    amplitude = tk.StringVar(value="5")
+    offset = tk.StringVar(value="0")
     controls = ttk.Frame(root)
     controls.pack(fill="x")
     ttk.Label(controls, text="Topology").grid(row=0, column=0, sticky="w", padx=4, pady=3)
+    ttk.Label(controls, text="Source").grid(row=0, column=2, sticky="w", padx=4, pady=3)
+    ttk.Combobox(controls, textvariable=source_type, values=("step", "sine", "square"),
+                 state="readonly", width=12).grid(row=0, column=3, sticky="ew", padx=4, pady=3)
     ttk.Combobox(controls, textvariable=topology, values=("RC", "RL", "RLC"),
                  state="readonly", width=18).grid(row=0, column=1, sticky="ew", padx=4, pady=3)
+    variables.update({
+        "Source frequency (Hz)": frequency,
+        "Source amplitude (V)": amplitude,
+        "Source offset (V)": offset,
+    })
     for index, (label, variable) in enumerate(variables.items(), start=1):
         row, col = divmod(index, 2)
         ttk.Label(controls, text=label).grid(row=row, column=col * 2, sticky="w", padx=4, pady=3)
@@ -63,7 +76,11 @@ def open_studio():
                 inductance=values["Inductance (H)"] if kind in {"RL", "RLC"} else None,
                 initial_capacitor_voltage=values["Initial capacitor voltage (V)"],
                 initial_inductor_current=values["Initial inductor current (A)"],
-                samples=int(values["Samples"]))
+                samples=int(values["Samples"]),
+                source_type=source_type.get(),
+                frequency_hz=values["Source frequency (Hz)"],
+                source_amplitude=values["Source amplitude (V)"],
+                source_offset=values["Source offset (V)"])
             time = result["time_s"]
             voltage_axis.clear()
             current_axis.clear()
@@ -83,13 +100,64 @@ def open_studio():
             current_axis.legend(loc="best")
             figure.tight_layout()
             canvas.draw_idle()
+            window.last_result = result
             summary.set(f"{kind} response · {len(time)} samples · "
                         f"Final current: {result['current_a'][-1]:.5g} A · "
                         f"Final capacitor voltage: {result['capacitor_voltage_v'][-1]:.5g} V")
         except (ValueError, OverflowError) as error:
             messagebox.showerror("Transient simulation input", str(error))
 
-    ttk.Button(root, text="Run transient simulation", command=simulate).pack(fill="x", pady=(8, 0))
+    toolbar = NavigationToolbar2Tk(canvas, root, pack_toolbar=False)
+    toolbar.update()
+    toolbar.pack(fill="x")
+    cursor_readout = tk.StringVar(value="Click a waveform to inspect its nearest sample.")
+    ttk.Label(root, textvariable=cursor_readout).pack(anchor="w", pady=3)
+
+    def inspect_point(event):
+        if event.inaxes is None or event.xdata is None:
+            return
+        result = getattr(window, "last_result", None)
+        if result is None:
+            return
+        index = int(abs(result["time_s"] - event.xdata).argmin())
+        cursor_readout.set(
+            f"t={result['time_s'][index]:.6g} s | "
+            f"Vs={result['source_voltage_v'][index]:.6g} V | "
+            f"Vr={result['resistor_voltage_v'][index]:.6g} V | "
+            f"Vc={result['capacitor_voltage_v'][index]:.6g} V | "
+            f"i={result['current_a'][index]:.6g} A")
+
+    canvas.mpl_connect("button_press_event", inspect_point)
+
+    def export_csv():
+        result = getattr(window, "last_result", None)
+        if result is None:
+            messagebox.showinfo("Export", "Run a simulation first.")
+            return
+        path = filedialog.asksaveasfilename(defaultextension=".csv",
+                                             filetypes=[("CSV", "*.csv")])
+        if not path:
+            return
+        keys = ("time_s", "source_voltage_v", "resistor_voltage_v",
+                "capacitor_voltage_v", "inductor_voltage_v", "current_a")
+        with open(path, "w", newline="", encoding="utf-8") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(keys)
+            writer.writerows(zip(*(result[key] for key in keys)))
+        summary.set(f"Waveform data exported: {path}")
+
+    def export_png():
+        path = filedialog.asksaveasfilename(defaultextension=".png",
+                                             filetypes=[("PNG image", "*.png")])
+        if path:
+            figure.savefig(path, dpi=180, bbox_inches="tight")
+            summary.set(f"Plot exported: {path}")
+
+    actions = ttk.Frame(root)
+    actions.pack(fill="x", pady=(8, 0))
+    ttk.Button(actions, text="Run simulation", command=simulate).pack(side="left", expand=True, fill="x")
+    ttk.Button(actions, text="Export CSV", command=export_csv).pack(side="left", expand=True, fill="x", padx=4)
+    ttk.Button(actions, text="Export PNG", command=export_png).pack(side="left", expand=True, fill="x")
     simulate()
     window.mainloop()
 
