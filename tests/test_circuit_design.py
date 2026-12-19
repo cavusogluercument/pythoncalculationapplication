@@ -57,3 +57,34 @@ def test_ground_must_be_connected():
 def test_schema_version_validation():
     with pytest.raises(ValueError):
         CircuitDesign.from_dict({"schema_version": 99, "components": []})
+
+def test_ac_rc_schematic_analysis():
+    design = CircuitDesign()
+    design.add_component("voltage_source", "VIN", "0", 10)
+    design.add_component("resistor", "VIN", "OUT", 1000)
+    design.add_component("capacitor", "OUT", "0", 100e-6)
+    design.set_ground("0")
+    result = design.solve_ac(50)
+    assert abs(result["node_voltages_rms"]["OUT"]) < 10
+    assert result["frequency_hz"] == 50
+
+
+def test_capacitor_inductor_round_trip_and_netlist(tmp_path):
+    design = CircuitDesign()
+    design.add_component("capacitor", "a", "0", 1e-6)
+    design.add_component("inductor", "b", "0", 0.01)
+    design.set_node_position("a", 90, 120)
+    path = tmp_path / "rlc.pcschematic"
+    design.save(path)
+    restored = CircuitDesign.load(path)
+    assert [part.kind for part in restored.components] == ["capacitor", "inductor"]
+    assert "C1 a 0 1e-06" in restored.netlist()
+    assert "L2 b 0 0.01" in restored.netlist()
+
+
+def test_dc_analysis_rejects_reactive_components():
+    design = CircuitDesign()
+    design.add_component("capacitor", "a", "0", 1e-6)
+    design.set_ground("0")
+    with pytest.raises(ValueError, match="does not support"):
+        design.solve_dc()
