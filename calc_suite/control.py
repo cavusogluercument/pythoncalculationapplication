@@ -27,3 +27,18 @@ def analyze(numerator, denominator, lower=0.1, upper=10000, count=600):
         "poles": poles,
         "stable": bool(np.all(poles.real < 0)),
     }
+
+
+def step_response(numerator, denominator, duration=10, count=600):
+    """Simulate a proper continuous-time transfer function."""
+    from scipy import signal
+
+    analyze(numerator, denominator, count=2)
+    if not np.isfinite(duration) or duration <= 0 or not 2 <= count <= 10000:
+        raise ValueError("Invalid simulation interval or sample count.")
+    num = np.trim_zeros(np.asarray(numerator, dtype=float), "f")
+    den = np.asarray(denominator, dtype=float)
+    if len(num) > len(den):
+        raise ValueError("Step response requires a proper transfer function.")
+    time = np.linspace(0, duration, count)
+    return signal.step((num if num.size else [0], den), T=time)
