@@ -218,3 +218,7 @@ Run `python -m calc_suite.mechanical_gui`. SI calculators include normal stress,
 Launch `python -m calc_suite.physics_gui` or `python -m calc_suite.chemistry_gui`. Physics includes Newtonian gravity, ideal projectile range (level ground, no drag) and photon energy. Chemistry includes molarity, dilution, pH from hydrogen ion activity and mass-to-mole conversion.
 
 The main desktop window now provides a compact workspace selector and live calculation-name filtering instead of a vertical stack of studio buttons.
+
+## Unit Converter
+
+Run `python -m calc_suite.units_gui` or select Unit Converter from Workspaces. Supports length, mass, pressure, energy, speed, volume and temperature, including absolute-zero validation.
