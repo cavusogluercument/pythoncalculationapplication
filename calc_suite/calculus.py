@@ -11,7 +11,7 @@ FUNCTIONS = {name: getattr(sp, name) for name in ("sin", "cos", "tan", "exp", "l
 def parse(expression):
     if len(expression) > 300:
         raise ValueError("Expression is too long.")
-    tree = ast.parse(expression.replace("^", "**"), mode="eval")
+    tree = ast.parse(expression.strip().replace("^", "**"), mode="eval")
 
     def visit(node):
         if isinstance(node, ast.Constant) and type(node.value) in (int, float):
@@ -35,9 +35,9 @@ def parse(expression):
                 if b.is_number and (b.is_finite is not True or abs(b) > 100):
                     raise ValueError("Exponent is too large.")
                 return a ** b
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
-            if node.func.id in FUNCTIONS and len(node.args) == 1 and not node.keywords:
-                return FUNCTIONS[node.func.id](visit(node.args[0]))
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                and node.func.id in FUNCTIONS and len(node.args) == 1 and not node.keywords):
+            return FUNCTIONS[node.func.id](visit(node.args[0]))
         raise ValueError("Unsupported expression.")
 
     return visit(tree.body)
