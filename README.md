@@ -37,7 +37,7 @@ Launch the dark-themed Tkinter interface:
 python -m calc_suite.gui
 ```
 
-Includes ten calculation options, input validation and in-memory session history. Linux users may need to install the system Python Tkinter package.
+Includes ten calculation options, input validation, in-memory session history, clipboard result copying, history clearing and Enter-key calculation. The desktop interface uses a dark navy and teal visual identity. Linux users may need to install the system Python Tkinter package.
 
 ## Desktop screenshots
 
