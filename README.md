@@ -212,3 +212,7 @@ Run `python -m calc_suite.ml_gui` to calculate MAE, MSE, RMSE, R², binary confu
 ## Mechanical Engineering Studio
 
 Run `python -m calc_suite.mechanical_gui`. SI calculators include normal stress, engineering strain, linear-elastic cantilever tip deflection under a point load, Reynolds number, shaft power, sensible heat and Darcy-Weisbach pressure loss. These simplified formulas are educational tools, not validated engineering design software.
+
+## Physics and Chemistry Studios
+
+Launch `python -m calc_suite.physics_gui` or `python -m calc_suite.chemistry_gui`. Physics includes Newtonian gravity, ideal projectile range (level ground, no drag) and photon energy. Chemistry includes molarity, dilution, pH from hydrogen ion activity and mass-to-mole conversion.
