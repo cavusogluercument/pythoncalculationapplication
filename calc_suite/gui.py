@@ -199,6 +199,12 @@ def run() -> None:
         open_control(root)
 
     ttk.Button(panel, text="Control Systems Studio", command=launch_control).pack(fill="x", pady=4)
+    def launch_statistics():
+        from .statistics_gui import open_statistics
+
+        open_statistics(root)
+
+    ttk.Button(panel, text="Statistics Studio", command=launch_statistics).pack(fill="x", pady=4)
     root.bind("<Return>", lambda _event: calculate())
     rebuild()
     root.mainloop()
