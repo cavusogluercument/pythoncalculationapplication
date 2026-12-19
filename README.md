@@ -26,6 +26,7 @@
 - Unit conversion for length, mass, pressure, energy, speed, volume and temperature.
 - Persistent local calculation history (up to 5,000 records) with CSV export.
 - Multi-curve graphing with estimated intersections and sampled-data CSV export.
+- LaTeX expression export and common-rule derivative explanations.
 - Session calculation history, clipboard copying and CSV export in the main calculator.
 - Automated tests and Ruff checks on Python 3.10, 3.11, 3.12 and 3.13.
 - GitHub Actions workflow for a portable Windows x64 build.
@@ -44,7 +45,7 @@ The following images are captured from the actual main desktop calculator using 
 |---|---|---|
 | Main Calculator | `python -m calc_suite.gui` | Scientific functions, electrical basics, session history and CSV export |
 | Matrix | `python -m calc_suite.matrix_gui` | Linear systems, determinants, inverse, row reduction |
-| Calculus | `python -m calc_suite.calculus_gui` | Symbolic derivatives, integrals and limits |
+| Calculus | `python -m calc_suite.calculus_gui` | Symbolic derivatives, integrals, limits, Taylor polynomials, LaTeX copy and derivative explanations |
 | Graphing | `python -m calc_suite.graph_gui` | Up to eight functions, sampled intersections, signed-area shading, zoom/pan and CSV export |
 | Algebra | `python -m calc_suite.algebra_gui` | Equation solving, factorization and simplification |
 | Control Systems | `python -m calc_suite.control_gui` | Time/frequency response and control analysis |
