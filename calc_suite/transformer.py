@@ -39,7 +39,6 @@ def approximate_voltage_regulation(r_eq, x_eq, current, power_factor, load="lagg
     _positive("Equivalent resistance", r_eq, allow_zero=True)
     _positive("Equivalent reactance", x_eq, allow_zero=True)
     _positive("Load current", current, allow_zero=True)
-    _positive("Rated secondary voltage", 1.0)
     if not 0 <= power_factor <= 1 or not math.isfinite(power_factor):
         raise ValueError("Power factor must be between 0 and 1.")
     if load not in {"lagging", "leading", "unity"}:
