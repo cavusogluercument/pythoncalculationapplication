@@ -1,11 +1,12 @@
 """Desktop workspace for symbolic calculus."""
 
 import tkinter as tk
-from tkinter import ttk
+from tkinter import ttk, messagebox
 
 import sympy as sp
 
 from .calculus import X, derivative, integral, integral_explanation, limit, parse, taylor
+from .formula_tools import derivative_steps, to_latex
 
 
 def open_calculus(parent=None):
@@ -38,6 +39,26 @@ def open_calculus(parent=None):
     upper.insert(0, "2")
     output = tk.Text(panel, bg="#1c293b", fg="#e5edf8", wrap="word")
 
+    def copy_latex():
+        try:
+            latex = to_latex(expression.get())
+            window.clipboard_clear()
+            window.clipboard_append(latex)
+            status.set("LaTeX copied to clipboard.")
+        except (ValueError, SyntaxError) as error:
+            messagebox.showerror("Formula error", str(error))
+
+    def show_derivative_steps():
+        try:
+            steps = derivative_steps(expression.get())
+            output.delete("1.0", "end")
+            output.insert("end", "Derivative steps (common rules):\\n\\n" + "\\n".join(steps))
+        except (ValueError, SyntaxError) as error:
+            messagebox.showerror("Formula error", str(error))
+
+    status = tk.StringVar(value="Enter an expression and choose an operation.")
+    ttk.Label(panel, textvariable=status).pack(anchor="w")
+
     def calculate():
         output.delete("1.0", "end")
         try:
@@ -67,7 +88,11 @@ def open_calculus(parent=None):
         except (ValueError, SyntaxError, ArithmeticError, NotImplementedError) as error:
             output.insert("end", f"Error: {error}")
 
-    ttk.Button(panel, text="Calculate", command=calculate).pack(fill="x", pady=8)
+    actions = ttk.Frame(panel)
+    actions.pack(fill="x", pady=8)
+    ttk.Button(actions, text="Calculate", command=calculate).pack(side="left", fill="x", expand=True)
+    ttk.Button(actions, text="Copy LaTeX", command=copy_latex).pack(side="left", padx=5)
+    ttk.Button(actions, text="Derivative steps", command=show_derivative_steps).pack(side="left")
     output.pack(fill="both", expand=True)
     if parent is None:
         window.mainloop()
