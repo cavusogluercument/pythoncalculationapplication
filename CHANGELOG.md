@@ -3,6 +3,11 @@
 ## 3.0.1 — Unreleased
 
 ### Added
+- Interactive Matrix Studio step viewer for Gauss-Jordan elimination.
+- Exact augmented-matrix snapshots after row swaps, pivot normalization and elimination.
+- Regression tests for trace completeness, final RREF consistency and independent snapshots.
+
+### Added
 - Rule-labelled step-by-step explanations in Calculus Studio for derivatives, integrals, limits and Taylor polynomials.
 - Taylor coefficient breakdown and definite-integral evaluation using the Fundamental Theorem of Calculus.
 - Regression tests for calculus explanation output.
