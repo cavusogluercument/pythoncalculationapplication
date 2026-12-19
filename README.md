@@ -172,3 +172,7 @@ Documentation and original exercises include Turkish content. The code API and p
 ## License
 
 See repository licensing information.
+
+## Calculus Studio
+
+Install with `python -m pip install -e .` and launch `python -m calc_suite.calculus_gui`. Supports symbolic derivatives, definite and indefinite integrals, limits, exact results and antiderivative verification. Use explicit multiplication, e.g. `2*x`, and `^` for powers. Matrix Studio also supports Cramer, determinant and inverse.
