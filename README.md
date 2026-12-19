@@ -1,5 +1,7 @@
 # Python Calculation Suite
 
+<img src="docs/logo.svg" width="96" alt="Calculation Suite logo">
+
 [![Python quality checks](https://github.com/cavusogluercument/pythoncalculationapplication/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/cavusogluercument/pythoncalculationapplication/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![Version](https://img.shields.io/badge/version-2.0.0-blue)
@@ -37,7 +39,7 @@ Launch the dark-themed Tkinter interface:
 python -m calc_suite.gui
 ```
 
-Includes ten calculation options, input validation, in-memory session history, clipboard result copying, history clearing and Enter-key calculation. The desktop interface uses a dark navy and teal visual identity. Linux users may need to install the system Python Tkinter package.
+Includes fourteen calculation options, input validation, in-memory session history, clipboard result copying, history clearing and Enter-key calculation. The desktop interface uses a dark navy and teal visual identity. Linux users may need to install the system Python Tkinter package.
 
 ## Desktop screenshots
 
@@ -50,6 +52,13 @@ Screenshots are captured from the actual Tkinter application on Linux using Xvfb
 | ![Home screen](docs/screenshots/home.png) | ![Triangle area calculation](docs/screenshots/mathematics.png) | ![DC power calculation](docs/screenshots/engineering.png) |
 
 [Capture workflow and downloadable artifacts](https://github.com/cavusogluercument/pythoncalculationapplication/actions/workflows/screenshots.yml)
+
+## Scientific tools
+
+- Kinetic energy (J)
+- Ideal gas pressure (Pa)
+- Logarithms with arbitrary valid bases
+- Sine of angles in degrees
 
 ## Engineering tools
 
