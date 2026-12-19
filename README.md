@@ -53,6 +53,10 @@ Screenshots are captured from the actual Tkinter application on Linux using Xvfb
 
 [Capture workflow and downloadable artifacts](https://github.com/cavusogluercument/pythoncalculationapplication/actions/workflows/screenshots.yml)
 
+## Export calculation history
+
+Use **Export CSV** in the desktop application to save UTC timestamps, operation names, inputs and results in an Excel-compatible UTF-8 CSV file. History remains in memory until exported or cleared.
+
 ## Scientific tools
 
 - Kinetic energy (J)
