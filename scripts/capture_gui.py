@@ -118,8 +118,6 @@ def main():
         print("\\n".join(failures))
 
 
-if __path__ if False else False:
-    pass
 
 if __name__ == "__main__":
     main()
