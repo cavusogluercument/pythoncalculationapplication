@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from tkinter import filedialog, messagebox, ttk
 
 from . import core, engineering, linear, science
+from .matrix_gui import open_studio
 
 OPERATIONS = {
     "Kinetic energy": (science.kinetic_energy, ("Mass (kg)", "Velocity (m/s)"), "J"),
@@ -162,6 +163,7 @@ def run() -> None:
         root.clipboard_clear()
         root.clipboard_append(result.get())
 
+    ttk.Button(footer, text="Matrix Studio", command=lambda: open_studio(root)).pack(side="left", padx=8)
     root.bind("<Return>", lambda _event: calculate())
     rebuild()
     root.mainloop()
