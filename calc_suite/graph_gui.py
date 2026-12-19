@@ -1,13 +1,14 @@
 """Interactive two-dimensional graphing workspace."""
 
+import csv
 import tkinter as tk
-from tkinter import ttk
+from tkinter import filedialog, messagebox, ttk
 
 import numpy as np
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
 
-from .graphing import sample
+from .graphing import intersections, sample
 
 
 def open_graph(parent=None):
@@ -26,8 +27,12 @@ def open_graph(parent=None):
         entry.insert(0, initial)
         entry.pack(side="left", padx=5)
         fields.append(entry)
+    options = ttk.Frame(panel)
+    options.pack(fill="x")
     shade = tk.BooleanVar(value=False)
-    ttk.Checkbutton(panel, text="Shade signed area over visible interval", variable=shade).pack(anchor="w")
+    mark_crossings = tk.BooleanVar(value=True)
+    ttk.Checkbutton(options, text="Shade signed area", variable=shade).pack(side="left")
+    ttk.Checkbutton(options, text="Mark intersections", variable=mark_crossings).pack(side="left", padx=12)
     status = tk.StringVar()
     ttk.Label(panel, textvariable=status).pack(anchor="w")
     figure = Figure(figsize=(7, 4), dpi=100)
@@ -36,7 +41,10 @@ def open_graph(parent=None):
     NavigationToolbar2Tk(canvas, panel).update()
     canvas.get_tk_widget().pack(fill="both", expand=True)
 
+    curves = []
+
     def draw():
+        nonlocal curves
         try:
             expression, lower, upper = [field.get() for field in fields]
             expressions = [item.strip() for item in expression.split(";") if item.strip()]
@@ -48,6 +56,14 @@ def open_graph(parent=None):
                 axes.plot(x, y, label=item)
                 if shade.get():
                     axes.fill_between(x, 0, y, where=np.isfinite(y), alpha=0.15)
+            crossing_count = 0
+            if mark_crossings.get():
+                for index, (_, x, first_y) in enumerate(curves):
+                    for _, _, second_y in curves[index + 1:]:
+                        points = intersections(x, first_y, second_y)
+                        if points:
+                            axes.scatter(*zip(*points), s=28, zorder=5)
+                            crossing_count += len(points)
             axes.axhline(0, color="gray", linewidth=0.7)
             axes.axvline(0, color="gray", linewidth=0.7)
             axes.grid(alpha=0.25)
@@ -56,11 +72,28 @@ def open_graph(parent=None):
             axes.set_ylabel("f(x)")
             figure.tight_layout()
             canvas.draw()
-            status.set("Ready — use the toolbar to zoom, pan or save PNG.")
+            status.set(f"Ready — {crossing_count} estimated intersection(s). Toolbar supports zoom, pan and PNG.")
         except (ValueError, SyntaxError, ArithmeticError, TypeError) as error:
             status.set(f"Error: {error}")
 
     ttk.Button(controls, text="Plot", command=draw).pack(side="left")
+
+    def export_data():
+        if not curves:
+            return
+        path = filedialog.asksaveasfilename(defaultextension=".csv", filetypes=[("CSV", "*.csv")])
+        if not path:
+            return
+        try:
+            with open(path, "w", newline="", encoding="utf-8-sig") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(["x", *[curve[0] for curve in curves]])
+                for row in range(len(curves[0][1])):
+                    writer.writerow([curves[0][1][row], *[curve[2][row] for curve in curves]])
+        except OSError as error:
+            messagebox.showerror("CSV export failed", str(error))
+
+    ttk.Button(controls, text="Export CSV", command=export_data).pack(side="left", padx=5)
     draw()
     if parent is None:
         window.mainloop()
