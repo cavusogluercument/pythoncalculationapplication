@@ -91,7 +91,8 @@ def run() -> None:
     style.theme_use("clam")
     style.configure(".", background="#101827", foreground="#e5edf8", font=("Segoe UI", 11))
     style.configure("TEntry", fieldbackground="#263449", foreground="white")
-    style.configure("TCombobox", fieldbackground="#263449", foreground="white")
+    style.configure("TCombobox", fieldbackground="#263449", background="#263449", foreground="#e5edf8", arrowcolor="#5eead4")
+    style.map("TCombobox", fieldbackground=[("readonly", "#263449"), ("!disabled", "#263449")], foreground=[("readonly", "#e5edf8")])
     style.configure("TButton", background="#087e8b", foreground="white", padding=12)
     style.map("TButton", background=[("active", "#0c9ba8")])
     style.configure("Workspace.TButton", padding=5)
@@ -101,6 +102,9 @@ def run() -> None:
     ttk.Label(panel, text="∑  CALCULATION SUITE", font=("Segoe UI", 22, "bold")).pack(anchor="w")
     ttk.Label(panel, text=tr("SCIENTIFIC & ENGINEERING TOOLKIT  •  DESKTOP")).pack(anchor="w", pady=(0, 16))
     ttk.Separator(panel).pack(fill="x", pady=(0, 14))
+    search = tk.StringVar()
+    ttk.Label(panel, text="Search calculations").pack(anchor="w")
+    ttk.Entry(panel, textvariable=search).pack(fill="x", pady=(0, 10))
     ttk.Label(panel, text=tr("SELECT CALCULATION")).pack(anchor="w", pady=(0, 6))
     choice = tk.StringVar(value=tr("Addition"))
     selector = ttk.Combobox(panel, textvariable=choice, values=list(operations), state="readonly")
@@ -211,13 +215,13 @@ def run() -> None:
         ttk.Label(group, text=category).pack(anchor="w")
         for name in names:
             ttk.Button(group, text=name, style="Workspace.TButton", command=lambda n=name: launch(n)).pack(fill="x", pady=2)
-    search = tk.StringVar()
-    ttk.Label(panel, text="Search calculations").pack(anchor="w")
-    ttk.Entry(panel, textvariable=search).pack(fill="x")
-
     def filter_operations(*_args):
         query = search.get().casefold().strip()
-        selector.configure(values=[name for name in operations if query in name.casefold()])
+        filtered = [name for name in operations if query in name.casefold()]
+        selector.configure(values=filtered)
+        if filtered and choice.get() not in filtered:
+            choice.set(filtered[0])
+            rebuild()
 
     search.trace_add("write", filter_operations)
     root.bind("<Return>", lambda _event: calculate())
