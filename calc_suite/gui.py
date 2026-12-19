@@ -205,6 +205,12 @@ def run() -> None:
         open_statistics(root)
 
     ttk.Button(panel, text="Statistics Studio", command=launch_statistics).pack(fill="x", pady=4)
+    def launch_ml():
+        from .ml_gui import open_ml
+
+        open_ml(root)
+
+    ttk.Button(panel, text="Machine Learning Studio", command=launch_ml).pack(fill="x", pady=4)
     root.bind("<Return>", lambda _event: calculate())
     rebuild()
     root.mainloop()
