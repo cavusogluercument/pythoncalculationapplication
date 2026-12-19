@@ -30,9 +30,9 @@
 
 ## Desktop screenshots
 
-The following images are captured from the actual desktop application using the repository screenshot workflow.
+The following images are captured from the actual main desktop calculator using the repository screenshot workflow. The second and third images show different selected calculations in the main window; they are not screenshots of the separate Matrix or Engineering workspace windows.
 
-| Home calculator | Mathematics workspace | Engineering workspace |
+| Home calculator | Main calculator — mathematics example | Main calculator — engineering example |
 |---|---|---|
 | ![Home](docs/screenshots/home.png) | ![Mathematics](docs/screenshots/mathematics.png) | ![Engineering](docs/screenshots/engineering.png) |
 
