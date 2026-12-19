@@ -1,7 +1,7 @@
 import pytest
 import sympy as sp
 
-from calc_suite.calculus import X, derivative, integral, limit, parse
+from calc_suite.calculus import X, derivative, integral, integral_explanation, limit, parse, taylor
 
 
 def test_derivative():
@@ -23,3 +23,11 @@ def test_limit():
 def test_reject_calls():
     with pytest.raises(ValueError):
         parse("__import__('os')")
+
+
+def test_taylor():
+    assert taylor("exp(x)", 0, 3) == 1 + X + X**2/2 + X**3/6
+
+
+def test_explanation():
+    assert "Power rule" in integral_explanation("x^2")[0]
