@@ -44,9 +44,13 @@ def integral_profile(expression, lower, upper, *, samples=800, rectangles=20,
         raise ValueError("The function is not finite at one or more Riemann sample points.")
     approximation = float(np.sum(heights) * width)
     exact = integral(expression, str(a), str(b))
-    exact_value = float(exact.evalf(15)) if exact.is_real is not False else None
-    if exact_value is not None and not math.isfinite(exact_value):
-        exact_value = None
+    exact_value = None
+    if exact.is_number and exact.is_real is not False:
+        try:
+            candidate = float(exact.evalf(15))
+            exact_value = candidate if math.isfinite(candidate) else None
+        except (TypeError, ValueError, OverflowError):
+            exact_value = None
     return {
         "expression": str(expr), "lower": a, "upper": b,
         "x": x, "y": y, "edges": edges, "sample_points": points,
