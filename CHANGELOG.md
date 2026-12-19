@@ -3,6 +3,12 @@
 ## 3.0.1 — Unreleased
 
 ### Added
+- Project-wide PDF reports with project metadata, calculation index, inputs and archived results.
+- Project-wide Excel workbooks with project summary, module counts and structured calculation archive.
+- PDF and Excel export controls in Engineering Project Manager.
+- Tests for report generation, workbook contents and missing-project handling.
+
+### Added
 - Control Systems Studio project snapshots with poles, frequency response and step-response samples.
 - Graphing Studio project snapshots with function expressions and sampled x/y curve data.
 - Circuit Designer project snapshots containing schematic topology and solved DC/AC results.
