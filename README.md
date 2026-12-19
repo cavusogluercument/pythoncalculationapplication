@@ -184,3 +184,7 @@ Launch `python -m calc_suite.graph_gui` after installing the project. Plot up to
 ## Algebra Studio
 
 Run `python -m calc_suite.algebra_gui` for real equation solving, factorization, expansion, simplification and partial fraction decomposition. Use explicit multiplication, for example `x^2-5*x+6=0`.
+
+## Electrical engineering calculators
+
+The desktop calculator includes series RLC complex impedance, balanced three-phase active power (line voltage and current), ideal transformer voltage, unloaded voltage divider and capacitor stored energy. Inputs use SI units.
