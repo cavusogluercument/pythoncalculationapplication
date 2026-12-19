@@ -24,6 +24,7 @@ class CircuitDesign:
     def __init__(self):
         self.components = []
         self.ground_node = None
+        self.node_positions = {}
 
     def add_component(self, kind, node_a, node_b, value, x=0, y=0):
         if kind not in self.ALLOWED:
@@ -36,6 +37,9 @@ class CircuitDesign:
         self.components.append(component)
         return component
 
+    def set_node_position(self, node, x, y):
+        self.node_positions[str(node)] = [int(x), int(y)]
+
     def set_ground(self, node):
         if not node:
             raise ValueError("Ground node name cannot be empty.")
@@ -46,7 +50,8 @@ class CircuitDesign:
 
     def to_dict(self):
         return {"schema_version": 1, "ground_node": self.ground_node,
-                "components": [asdict(component) for component in self.components]}
+                "components": [asdict(component) for component in self.components],
+                "node_positions": self.node_positions}
 
     @classmethod
     def from_dict(cls, payload):
@@ -57,6 +62,8 @@ class CircuitDesign:
             design.add_component(**item)
         if payload.get("ground_node") is not None:
             design.set_ground(payload["ground_node"])
+        design.node_positions = {str(node): [int(point[0]), int(point[1])]
+                                 for node, point in payload.get("node_positions", {}).items()}
         return design
 
     def save(self, path):
