@@ -164,6 +164,12 @@ def run() -> None:
         root.clipboard_append(result.get())
 
     ttk.Button(footer, text="Matrix Studio", command=lambda: open_studio(root)).pack(side="left", padx=8)
+    def launch_calculus():
+        from .calculus_gui import open_calculus
+
+        open_calculus(root)
+
+    ttk.Button(panel, text="Calculus Studio", command=launch_calculus).pack(fill="x", pady=4)
     root.bind("<Return>", lambda _event: calculate())
     rebuild()
     root.mainloop()
