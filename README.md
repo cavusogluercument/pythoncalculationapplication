@@ -188,3 +188,7 @@ Run `python -m calc_suite.algebra_gui` for real equation solving, factorization,
 ## Electrical engineering calculators
 
 The desktop calculator includes series RLC complex impedance, balanced three-phase active power (line voltage and current), ideal transformer voltage, unloaded voltage divider and capacitor stored energy. Inputs use SI units.
+
+## Control Systems Studio
+
+Run `python -m calc_suite.control_gui`. Enter numerator and denominator coefficients in descending powers of s. View Bode magnitude and phase in Hz, denominator poles and strict left-half-plane stability. This is a continuous-time transfer-function tool; it does not cancel common factors or compute closed-loop margins.
