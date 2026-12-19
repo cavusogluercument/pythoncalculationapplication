@@ -1,6 +1,16 @@
 # Changelog
 
-## 3.0.0 — Release candidate
+## 3.0.1 — Unreleased
+
+### Changed
+- Improved dark-theme combobox styling and calculation search placement.
+- Updated desktop screenshots and clarified their scope in the README.
+- Added a tag-triggered release workflow that reruns tests and builds the Windows package.
+
+### Validation
+- Pending final Python matrix and Windows packaging checks.
+
+## 3.0.0 — Published
 
 ### Added
 - Symbolic calculus, algebra and exact matrix workspaces.
@@ -11,7 +21,6 @@
 - Categorized desktop navigation, calculation search and CSV history export.
 - Partial Turkish localization, automated screenshots and Tk workspace startup tests.
 - Windows portable build workflow.
-- Tag-triggered release workflow that reruns tests, builds and smoke-tests the Windows package, then attaches it to a GitHub Release.
 
 ### Compatibility
 - Python 3.10–3.13 tested through CI.
@@ -21,7 +30,7 @@
 - Desktop localization is incomplete.
 - Engineering formulas are educational models, not certified design tools.
 - Symbolic integration explanations cover selected rules only.
-- Windows distribution is unsigned and currently available as a temporary GitHub Actions artifact; permanent release publication remains pending.
+- Windows distribution is unsigned. A portable ZIP is attached to the published v3.0.0 release.
 - No hosted web edition or persistent calculation history yet.
 
 ## 2.0.0
