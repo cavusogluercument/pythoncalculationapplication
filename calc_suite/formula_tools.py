@@ -2,7 +2,7 @@
 
 import sympy as sp
 
-from .calculus import X, parse
+from .calculus import X, integral_explanation, parse
 
 
 def to_latex(expression: str) -> str:
@@ -77,7 +77,7 @@ def calculation_steps(expression: str, operation: str, lower=None, upper=None) -
         steps.append(f"3. Combine and simplify: f'(x) = {sp.sstr(sp.diff(expr, X))}.")
     elif operation in ("Indefinite integral", "Definite integral"):
         steps.append("2. Use linearity: integrate the expanded terms separately.")
-        for rule in __import__("calc_suite.calculus", fromlist=["integral_explanation"]).integral_explanation(expression):
+        for rule in integral_explanation(expression):
             steps.append("   " + rule)
         antiderivative = sp.integrate(expr, X)
         steps.append(f"3. Symbolic antiderivative: F(x) = {sp.sstr(antiderivative)}.")
