@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "python-calculation-suite"
-version = "3.0.0"
+version = "3.0.1"
 description = "A modular collection of mathematical and scientific calculation tools."
 readme = "README.md"
 requires-python = ">=3.10"
