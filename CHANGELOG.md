@@ -3,6 +3,12 @@
 ## 3.0.1 — Unreleased
 
 ### Added
+- Polynomial solution traces with degree, factorization, quadratic discriminant and root substitution verification.
+- Linear-system explanations with coefficient matrix, augmented matrix, RREF, pivots and solution classification.
+- Algebra Studio project archive actions for equations, systems and symbolic transformations.
+- Regression coverage for quadratic, unique, underdetermined and constant-polynomial cases.
+
+### Added
 - Integral Visualizer desktop workspace with signed-area plotting and exact symbolic definite integration.
 - Left, right and midpoint Riemann sums with configurable rectangle count and absolute error.
 - PNG/PDF graph export and engineering project snapshot support.
