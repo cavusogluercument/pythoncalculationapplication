@@ -1,0 +1,77 @@
+"""Interactive exact linear-system workspace."""
+
+import tkinter as tk
+from tkinter import ttk
+
+from .matrix import solve
+
+
+def open_studio(parent=None):
+    window = tk.Toplevel(parent) if parent else tk.Tk()
+    window.title("Matrix & Linear Algebra Studio")
+    window.geometry("960x760")
+    window.configure(bg="#101827")
+    panel = ttk.Frame(window, padding=16)
+    panel.pack(fill="both", expand=True)
+    ttk.Label(panel, text="MATRIX & LINEAR ALGEBRA STUDIO", font=("Segoe UI", 18, "bold")).pack()
+    controls = ttk.Frame(panel)
+    controls.pack(fill="x", pady=8)
+    rows = tk.StringVar(value="3")
+    cols = tk.StringVar(value="3")
+    for label, variable in (("Equations", rows), ("Unknowns", cols)):
+        ttk.Label(controls, text=label).pack(side="left", padx=5)
+        ttk.Spinbox(controls, from_=1, to=10, textvariable=variable, width=4).pack(side="left")
+    grid = ttk.Frame(panel)
+    grid.pack(pady=10)
+    output = tk.Text(panel, bg="#1c293b", fg="#e5edf8", wrap="word", height=16)
+    cells = []
+
+    def build():
+        try:
+            m, n = int(rows.get()), int(cols.get())
+            if not (1 <= m <= 10 and 1 <= n <= 10):
+                raise ValueError("Dimensions must be between 1 and 10.")
+        except ValueError as error:
+            output.delete("1.0", "end")
+            output.insert("end", str(error))
+            return
+        for widget in grid.winfo_children():
+            widget.destroy()
+        cells.clear()
+        for j in range(n + 1):
+            ttk.Label(grid, text=f"x{j+1}" if j < n else "B").grid(row=0, column=j)
+        for i in range(m):
+            line = []
+            for j in range(n + 1):
+                entry = ttk.Entry(grid, width=7)
+                entry.grid(row=i+1, column=j, padx=2, pady=2)
+                entry.insert(0, "0")
+                line.append(entry)
+            cells.append(line)
+
+    def calculate():
+        output.delete("1.0", "end")
+        try:
+            values = [[entry.get().strip() for entry in row] for row in cells]
+            result = solve([row[:-1] for row in values], [row[-1] for row in values])
+            output.insert("end", f"Status: {result['status']}\nRank: {result['rank']}\n")
+            if result["solution"] is not None:
+                for i, value in enumerate(result["solution"], 1):
+                    output.insert("end", f"x{i} = {value}\n")
+            output.insert("end", "\nReduced row echelon form:\n")
+            for row in result["rref"]:
+                output.insert("end", "   ".join(map(str, row)) + "\n")
+            output.insert("end", "\nRow operations:\n" + "\n".join(result["steps"]))
+        except (ValueError, ZeroDivisionError) as error:
+            output.insert("end", f"Error: {error}")
+
+    ttk.Button(controls, text="Resize matrix", command=build).pack(side="left", padx=12)
+    ttk.Button(panel, text="Solve with Gauss-Jordan", command=calculate).pack(fill="x", pady=8)
+    output.pack(fill="both", expand=True)
+    build()
+    if parent is None:
+        window.mainloop()
+
+
+if __name__ == "__main__":
+    open_studio()
