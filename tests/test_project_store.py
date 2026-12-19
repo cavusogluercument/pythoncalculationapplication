@@ -75,3 +75,13 @@ def test_import_rejects_unrecognized_file(tmp_path):
     with pytest.raises(ValueError, match="not a supported"):
         store.import_project(source)
     assert store.list_projects() == []
+
+
+def test_project_store_handles_nested_numeric_values(tmp_path):
+    store = ProjectStore(tmp_path / "projects.sqlite3")
+    project_id = store.create_project("Numeric analysis")
+    store.add_calculation(project_id, "Nested result", "test",
+                          {"vector": [1.0, 2.0]},
+                          {"spectrum": [[1.0, 2.0], [3.0, 4.0]]})
+    record = store.list_calculations(project_id)[0]
+    assert record["results"]["spectrum"][1] == [3.0, 4.0]
