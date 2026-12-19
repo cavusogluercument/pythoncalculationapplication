@@ -1,5 +1,3 @@
-import json
-
 import pytest
 
 from calc_suite.project_store import ProjectStore
