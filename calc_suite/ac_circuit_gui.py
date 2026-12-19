@@ -5,6 +5,7 @@ from tkinter import messagebox, ttk
 
 from .ac_circuit_solver import polar, solve_ac
 
+from .project_integration import save_snapshot_dialog
 
 def open_studio():
     window = tk.Tk()
