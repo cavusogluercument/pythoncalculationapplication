@@ -1,11 +1,13 @@
 """Control systems frequency response workspace."""
 
 import tkinter as tk
-from tkinter import ttk
+from tkinter import messagebox, ttk
 
 import numpy as np
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
+
+from .project_integration import save_snapshot_dialog
 
 from .control import (
     analyze,
@@ -36,6 +38,7 @@ def open_control(parent=None):
         entry.pack(side="left", fill="x", expand=True)
         fields.append(entry)
     status = tk.StringVar()
+    last_snapshot = {}
     figure = Figure(figsize=(7, 5), dpi=100)
     magnitude, phase, step_axis = figure.subplots(3, 1)
     canvas = FigureCanvasTkAgg(figure, master=panel)
@@ -44,6 +47,9 @@ def open_control(parent=None):
         try:
             num, den = [[float(v) for v in field.get().split(",")] for field in fields[:2]]
             result = analyze(num, den, float(fields[2].get()), float(fields[3].get()))
+            time, response = step_response(num, den, float(fields[4].get()))
+            last_snapshot["parameters"] = {"numerator": num, "denominator": den, "min_frequency_hz": fields[2].get(), "max_frequency_hz": fields[3].get(), "step_duration_s": fields[4].get()}
+            last_snapshot["results"] = {"stable": bool(result["stable"]), "poles": np.asarray(result["poles"]).tolist(), "frequency": np.asarray(result["frequency"]).tolist(), "magnitude_db": np.asarray(result["magnitude_db"]).tolist(), "phase_deg": np.asarray(result["phase_deg"]).tolist(), "step_time": np.asarray(time).tolist(), "step_response": np.asarray(response).tolist()}
             for axis, key, label in ((magnitude, "magnitude_db", "Magnitude (dB)"),
                                      (phase, "phase_deg", "Phase (deg)")):
                 axis.clear()
@@ -52,7 +58,6 @@ def open_control(parent=None):
                 axis.grid(True, which="both", alpha=0.25)
             phase.set_xlabel("Frequency (Hz)")
             step_axis.clear()
-            time, response = step_response(num, den, float(fields[4].get()))
             step_axis.plot(time, response)
             step_axis.set_xlabel("Time (s)")
             step_axis.set_ylabel("Step response")
@@ -140,6 +145,17 @@ def open_control(parent=None):
         plot.get_tk_widget().pack(fill="both", expand=True)
         simulate()
 
+    def save_to_project():
+        if not last_snapshot:
+            messagebox.showinfo("Save to project", "Run the control analysis first.", parent=window)
+            return
+        saved = save_snapshot_dialog(window, title="Control system frequency and step response",
+            module="Control Systems Studio", parameters=last_snapshot["parameters"],
+            results=last_snapshot["results"])
+        if saved:
+            status.set("Saved calculation #" + str(saved) + " to project archive.")
+
+    ttk.Button(panel, text="Save to project", command=save_to_project).pack(fill="x")
     ttk.Button(panel, text="PID / Root Locus", command=controller).pack(fill="x")
     ttk.Button(panel, text="Analyze", command=draw).pack(fill="x", pady=6)
     ttk.Button(panel, text="Nyquist / Impulse", command=extra_plots).pack(fill="x")
