@@ -208,3 +208,7 @@ Additional statistics tools: Shapiro-Wilk normality test, Student-t 95% confiden
 ## Machine Learning Evaluation Studio
 
 Run `python -m calc_suite.ml_gui` to calculate MAE, MSE, RMSE, R², binary confusion matrix, accuracy, precision, recall, F1 and ROC AUC from supplied predictions. Undefined metrics are shown as NaN. ROC AUC accepts continuous scores; the current plot displays scores by class, not a ROC curve.
+
+## Mechanical Engineering Studio
+
+Run `python -m calc_suite.mechanical_gui`. SI calculators include normal stress, engineering strain, linear-elastic cantilever tip deflection under a point load, Reynolds number, shaft power, sensible heat and Darcy-Weisbach pressure loss. These simplified formulas are educational tools, not validated engineering design software.
