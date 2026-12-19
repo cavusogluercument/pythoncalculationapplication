@@ -1,6 +1,8 @@
 """Three-phase power and power-factor correction workspace."""
 
 import tkinter as tk
+from tkinter import messagebox
+from .project_integration import save_snapshot_dialog
 from tkinter import messagebox, ttk
 
 from .three_phase import (
@@ -47,6 +49,7 @@ def open_studio():
     ttk.Combobox(root, textvariable=connection, values=("star", "delta"),
                  state="readonly").pack(fill="x")
     output = tk.Text(root, height=17, bg="#1c293b", fg="#e5edf8", wrap="word")
+    last_snapshot = {}
     output.pack(fill="both", expand=True, pady=12)
 
     def calculate():
@@ -62,6 +65,8 @@ def open_studio():
                 values["Line voltage (V)"], values["Frequency (Hz)"],
                 values["Initial power factor"], values["Target power factor"],
                 connection.get())
+            last_snapshot["parameters"] = {**values, "connection": connection.get()}
+            last_snapshot["results"] = {"power": power, "phase": phase, "compensation": compensation}
             output.delete("1.0", "end")
             output.insert("end", "TOTAL THREE-PHASE POWER\n")
             output.insert("end", f"  Apparent power: {power['apparent_va'] / 1000:.6g} kVA\n")
@@ -79,7 +84,18 @@ def open_studio():
         except (ValueError, OverflowError) as error:
             messagebox.showerror("Invalid input", str(error))
 
+    def save_to_project():
+        if not last_snapshot:
+            messagebox.showinfo("Save to project", "Calculate values first.", parent=window)
+            return
+        saved = save_snapshot_dialog(window, title="Three-phase power analysis",
+            module="Three Phase Studio", parameters=last_snapshot["parameters"],
+            results=last_snapshot["results"])
+        if saved:
+            messagebox.showinfo("Project archive", "Saved calculation #" + str(saved), parent=window)
+
     ttk.Button(root, text="Calculate three-phase values", command=calculate).pack(fill="x")
+    ttk.Button(root, text="Save to project", command=save_to_project).pack(fill="x", pady=4)
     calculate()
     window.mainloop()
 
