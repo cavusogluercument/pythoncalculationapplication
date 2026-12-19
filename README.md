@@ -39,7 +39,7 @@ Launch the dark-themed Tkinter interface:
 python -m calc_suite.gui
 ```
 
-Includes fourteen calculation options, input validation, in-memory session history, clipboard result copying, history clearing and Enter-key calculation. The desktop interface uses a dark navy and teal visual identity. Linux users may need to install the system Python Tkinter package.
+Includes twenty calculation options, input validation, in-memory session history, clipboard result copying, history clearing and Enter-key calculation. The desktop interface uses a dark navy and teal visual identity. Linux users may need to install the system Python Tkinter package.
 
 ## Desktop screenshots
 
@@ -62,7 +62,9 @@ Use **Export CSV** in the desktop application to save UTC timestamps, operation 
 - Kinetic energy (J)
 - Ideal gas pressure (Pa)
 - Logarithms with arbitrary valid bases
-- Sine of angles in degrees
+- Sine and cosine of angles in degrees
+- Square root and exponential functions
+- Basic arithmetic and Ohm's law voltage
 
 ## Engineering tools
 
