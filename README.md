@@ -1,6 +1,14 @@
 # Python Calculation Suite
 
-A modular collection of mathematical, engineering, physics, and scientific calculation tools. The repository preserves the original beginner-friendly Python exercises while introducing a tested calculation library and an interactive command-line application.
+[![Python quality checks](https://github.com/cavusogluercument/pythoncalculationapplication/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/cavusogluercument/pythoncalculationapplication/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
+![Version](https://img.shields.io/badge/version-2.0.0-blue)
+
+**Mathematics · Physics · Engineering · Education**
+
+> Türkçe: Matematiksel ve bilimsel hesaplamalar için modüler Python kütüphanesi ve interaktif terminal uygulaması.
+
+A modular collection of mathematical, engineering, physics, and scientific calculation tools. The repository preserves the original beginner-friendly Python exercises while introducing a calculation library with automated tests and an interactive command-line application.
 
 ## Highlights
 
@@ -85,6 +93,10 @@ Invalid physical inputs, non-finite values, and division by zero raise `ValueErr
 
 Documentation and original exercises include Turkish content. The code API and primary documentation use English identifiers for consistency and portability.
 
+## Author
+
+[Ercüment Çavuşoğlu](https://github.com/cavusogluercument)
+
 ## License
 
-MIT
+See repository licensing information.
