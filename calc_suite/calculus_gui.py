@@ -1,0 +1,73 @@
+"""Desktop workspace for symbolic calculus."""
+
+import tkinter as tk
+from tkinter import ttk
+
+import sympy as sp
+
+from .calculus import X, derivative, integral, limit, parse
+
+
+def open_calculus(parent=None):
+    window = tk.Toplevel(parent) if parent else tk.Tk()
+    window.title("Calculus Studio")
+    window.geometry("820x640")
+    panel = ttk.Frame(window, padding=20)
+    panel.pack(fill="both", expand=True)
+    ttk.Label(panel, text="CALCULUS STUDIO", font=("Segoe UI", 20, "bold")).pack(anchor="w")
+    mode = tk.StringVar(value="Indefinite integral")
+    ttk.Combobox(panel, textvariable=mode, state="readonly", values=(
+        "Indefinite integral", "Definite integral", "Derivative", "Limit"
+    )).pack(fill="x", pady=8)
+    expression = ttk.Entry(panel)
+    expression.pack(fill="x", pady=8)
+    expression.insert(0, "x^2+2*x")
+    keys = ttk.Frame(panel)
+    keys.pack(fill="x")
+    for i, token in enumerate(("x", "^", "+", "-", "*", "/", "sin(", "cos(", "sqrt(", "log(", "exp(", "pi", "(", ")")):
+        ttk.Button(keys, text=token, command=lambda t=token: expression.insert(tk.INSERT, t)).grid(row=i//7, column=i%7)
+    bounds = ttk.Frame(panel)
+    bounds.pack(fill="x", pady=8)
+    ttk.Label(bounds, text="Lower bound / limit point").pack(side="left")
+    lower = ttk.Entry(bounds, width=10)
+    lower.pack(side="left", padx=5)
+    lower.insert(0, "0")
+    ttk.Label(bounds, text="Upper bound").pack(side="left")
+    upper = ttk.Entry(bounds, width=10)
+    upper.pack(side="left", padx=5)
+    upper.insert(0, "2")
+    output = tk.Text(panel, bg="#1c293b", fg="#e5edf8", wrap="word")
+
+    def calculate():
+        output.delete("1.0", "end")
+        try:
+            source = expression.get()
+            operation = mode.get()
+            expr = parse(source)
+            if operation == "Derivative":
+                result = derivative(source)
+            elif operation == "Limit":
+                result = limit(source, lower.get())
+            elif operation == "Definite integral":
+                result = integral(source, lower.get(), upper.get())
+            else:
+                result = integral(source)
+            output.insert("end", "Input: " + str(expr) + "\n\n")
+            output.insert("end", "Result:\n" + sp.pretty(result))
+            if operation == "Indefinite integral" and not result.has(sp.Integral):
+                output.insert("end", " + C\n\n")
+                check = sp.simplify(sp.diff(result, X) - expr)
+                output.insert("end", "Derivative check: " + ("Verified" if check == 0 else str(check)))
+            elif operation == "Definite integral" and result.is_number:
+                output.insert("end", "\n\nApproximation: " + str(result.evalf(12)))
+        except (ValueError, SyntaxError, ArithmeticError, NotImplementedError) as error:
+            output.insert("end", f"Error: {error}")
+
+    ttk.Button(panel, text="Calculate", command=calculate).pack(fill="x", pady=8)
+    output.pack(fill="both", expand=True)
+    if parent is None:
+        window.mainloop()
+
+
+if __name__ == "__main__":
+    open_calculus()
