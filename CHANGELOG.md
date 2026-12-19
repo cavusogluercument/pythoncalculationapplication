@@ -11,6 +11,7 @@
 - Categorized desktop navigation, calculation search and CSV history export.
 - Partial Turkish localization, automated screenshots and Tk workspace startup tests.
 - Windows portable build workflow.
+- Tag-triggered release workflow that reruns tests, builds and smoke-tests the Windows package, then attaches it to a GitHub Release.
 
 ### Compatibility
 - Python 3.10–3.13 tested through CI.
