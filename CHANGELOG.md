@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.0.1 — Unreleased\n\n### Added\n- DC Circuit Solver workspace based on modified nodal analysis (MNA), supporting resistors, independent current sources and independent voltage sources.\n- Circuit solver validation and tests for voltage dividers, source polarity, and floating networks.
+## 3.0.1 — Unreleased\n\n### Added\n- AC Circuit Solver for single-frequency sinusoidal steady-state RLC analysis using RMS phasors and complex MNA.\n\n### Added\n- DC Circuit Solver workspace based on modified nodal analysis (MNA), supporting resistors, independent current sources and independent voltage sources.\n- Circuit solver validation and tests for voltage dividers, source polarity, and floating networks.
 
 ### Added
 - Matrix Studio: exact-rational LU and QR decompositions, eigenvalue/eigenvector analysis, matrix rank and trace.
