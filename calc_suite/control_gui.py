@@ -6,7 +6,7 @@ from tkinter import ttk
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
 
-from .control import analyze
+from .control import analyze, step_response
 
 
 def open_control(parent=None):
@@ -18,7 +18,7 @@ def open_control(parent=None):
     ttk.Label(panel, text="CONTROL SYSTEMS STUDIO", font=("Segoe UI", 20, "bold")).pack(anchor="w")
     fields = []
     for label, initial in (("Numerator coefficients", "1"), ("Denominator coefficients", "0.01, 1"),
-                           ("Minimum frequency (Hz)", "0.1"), ("Maximum frequency (Hz)", "10000")):
+                           ("Minimum frequency (Hz)", "0.1"), ("Maximum frequency (Hz)", "10000"), ("Step duration (s)", "1")):
         row = ttk.Frame(panel)
         row.pack(fill="x")
         ttk.Label(row, text=label, width=30).pack(side="left")
@@ -28,7 +28,7 @@ def open_control(parent=None):
         fields.append(entry)
     status = tk.StringVar()
     figure = Figure(figsize=(7, 5), dpi=100)
-    magnitude, phase = figure.subplots(2, 1, sharex=True)
+    magnitude, phase, step_axis = figure.subplots(3, 1)
     canvas = FigureCanvasTkAgg(figure, master=panel)
 
     def draw():
@@ -42,6 +42,12 @@ def open_control(parent=None):
                 axis.set_ylabel(label)
                 axis.grid(True, which="both", alpha=0.25)
             phase.set_xlabel("Frequency (Hz)")
+            step_axis.clear()
+            time, response = step_response(num, den, float(fields[4].get()))
+            step_axis.plot(time, response)
+            step_axis.set_xlabel("Time (s)")
+            step_axis.set_ylabel("Step response")
+            step_axis.grid(alpha=0.25)
             figure.tight_layout()
             canvas.draw()
             status.set("Strictly stable denominator: " + str(result["stable"]) + " | Poles: " + str(result["poles"]))
