@@ -196,3 +196,7 @@ Run `python -m calc_suite.control_gui`. Enter numerator and denominator coeffici
 Control Systems Studio also provides step and strictly proper impulse responses, sampled Nyquist plots, and approximate rise time, 2% settling time and overshoot for stable systems with nonzero DC gain. Metrics depend on simulation duration and sampling; Nyquist plots are not an automated stability criterion.
 
 The PID / Root Locus workspace simulates ideal PID unity negative feedback and samples plant roots for nonnegative proportional gains. It does not implement derivative filtering, actuator saturation, automatic tuning or branch tracking.
+
+## Statistics Studio
+
+Run `python -m calc_suite.statistics_gui`. Enter comma-separated observations for descriptive statistics and histograms, or paired X and Y observations for simple linear regression, R² and slope p-value. Variance and standard deviation use sample (n-1) normalization.
