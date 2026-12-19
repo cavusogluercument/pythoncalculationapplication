@@ -9,6 +9,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 from .circuit_design import CircuitDesign
+from .project_integration import save_snapshot_dialog
 
 
 GRID = 30
@@ -27,6 +28,7 @@ class CircuitDesigner:
         self.frequency = tk.StringVar(value="50")
         self.node_counter = 0
         self.node_at = {}
+        self.last_analysis = None
         self.status = tk.StringVar(value="Select a component, then click two grid points.")
         self._build()
         self.redraw()
@@ -46,6 +48,7 @@ class CircuitDesigner:
         ttk.Button(toolbar, text="Save", command=self.save).pack(side="left", padx=4)
         ttk.Button(toolbar, text="Open", command=self.load).pack(side="left", padx=4)
         ttk.Button(toolbar, text="Export netlist", command=self.export_netlist).pack(side="left", padx=4)
+        ttk.Button(toolbar, text="Save to project", command=self.save_to_project).pack(side="left", padx=4)
         ttk.Button(toolbar, text="Clear", command=self.clear).pack(side="left", padx=4)
 
         body = ttk.Frame(self.root)
@@ -171,6 +174,7 @@ class CircuitDesigner:
     def solve(self):
         try:
             result = self.design.solve_dc()
+            self.last_analysis = {"kind": "DC", "parameters": {"schematic": self.design.to_dict()}, "results": {"node_voltages": result["node_voltages"], "resistor_currents": result["resistor_currents"], "voltage_source_currents": result["voltage_source_currents"]}}
             self.output.delete("1.0", "end")
             self.output.insert("end", "NODE VOLTAGES\n")
             for node, voltage in result["node_voltages"].items():
@@ -189,6 +193,7 @@ class CircuitDesigner:
     def solve_ac(self):
         try:
             result = self.design.solve_ac(float(self.frequency.get()))
+            self.last_analysis = {"kind": "AC", "parameters": {"schematic": self.design.to_dict(), "frequency_hz": float(self.frequency.get())}, "results": {"frequency_hz": result["frequency_hz"], "node_voltages_rms": {node: [value.real, value.imag] for node, value in result["node_voltages_rms"].items()}, "voltage_source_currents_rms": [[value.real, value.imag] for value in result["voltage_source_currents_rms"]]}}
             from .ac_circuit_solver import polar
             self.output.delete("1.0", "end")
             self.output.insert("end", f"AC NODE VOLTAGES — {result['frequency_hz']:g} Hz RMS\\n")
@@ -202,6 +207,16 @@ class CircuitDesigner:
             self.status.set("AC phasor operating point calculated successfully.")
         except (ValueError, OverflowError) as error:
             messagebox.showerror("AC analysis", str(error))
+
+    def save_to_project(self):
+        if not self.last_analysis:
+            messagebox.showinfo("Save to project", "Run DC or AC analysis first.")
+            return
+        saved = save_snapshot_dialog(self.root, title=self.last_analysis["kind"] + " circuit design",
+            module="Circuit Designer", parameters=self.last_analysis["parameters"],
+            results=self.last_analysis["results"])
+        if saved:
+            self.status.set("Saved circuit analysis #" + str(saved) + " to project archive.")
 
     def save(self):
         path = filedialog.asksaveasfilename(defaultextension=".pcschematic",
