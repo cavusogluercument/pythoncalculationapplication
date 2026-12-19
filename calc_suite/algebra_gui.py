@@ -1,12 +1,13 @@
 """Desktop symbolic algebra workspace."""
 
 import tkinter as tk
-from tkinter import ttk
+from tkinter import messagebox, ttk
 
 import sympy as sp
 
 from .algebra import calculate
-from .equation_solver import solve_linear_system, solve_polynomial
+from .equation_solver import (linear_system_steps, polynomial_solution_steps, solve_linear_system, solve_polynomial)
+from .project_integration import save_snapshot_dialog
 
 
 def open_algebra(parent=None):
@@ -24,25 +25,37 @@ def open_algebra(parent=None):
     entry.insert("1.0", "x^2-5*x+6=0")
     entry.pack(fill="x", pady=8)
     output = tk.Text(panel, bg="#1c293b", fg="#e5edf8", wrap="word")
+    status = tk.StringVar(value="Enter an equation or system.")
+    last_snapshot = {}
 
     def run():
+        last_snapshot.clear()
         output.delete("1.0", "end")
         try:
             operation = mode.get()
             if operation == "Polynomial roots":
-                roots, factor, degree = solve_polynomial(entry.get("1.0", "end-1c"))
+                source = entry.get("1.0", "end-1c")
+                roots, factor, degree = solve_polynomial(source)
                 result = f"Degree: {degree}\\nFactorization: {factor}\\nRoots: {roots}"
+                last_snapshot.update(parameters={"operation": operation, "equation": source}, results={"degree": int(degree), "factorization": str(factor), "roots": [str(root) for root in roots]})
             elif operation == "Linear system (one equation per line)":
                 equations = [line.strip() for line in entry.get().splitlines() if line.strip()]
                 solution, matrix, vector = solve_linear_system(equations)
                 result = f"Matrix A:\\n{sp.pretty(matrix)}\\n\\nVector b:\\n{sp.pretty(vector)}\\n\\nSolution: {solution}"
+                last_snapshot.update(parameters={"operation": operation, "equations": equations}, results={"matrix": str(matrix), "vector": str(vector), "solution": str(solution)})
             else:
                 result = sp.pretty(calculate(operation, entry.get())) + "\\n\\n" + str(calculate(operation, entry.get()))
             output.insert("end", str(result))
+            status.set("Calculation completed.")
         except (ValueError, SyntaxError, ArithmeticError, NotImplementedError) as error:
             output.insert("end", f"Error: {error}")
 
-    ttk.Button(panel, text="Calculate", command=run).pack(fill="x", pady=8)
+    ttk.Label(panel, textvariable=status).pack(anchor="w")
+    actions = ttk.Frame(panel)
+    actions.pack(fill="x", pady=8)
+    ttk.Button(actions, text="Calculate", command=run).pack(side="left", fill="x", expand=True)
+    ttk.Button(actions, text="Solution steps", command=show_steps).pack(side="left", padx=5)
+    ttk.Button(actions, text="Save to project", command=save_to_project).pack(side="left")
     output.pack(fill="both", expand=True)
     if parent is None:
         window.mainloop()
