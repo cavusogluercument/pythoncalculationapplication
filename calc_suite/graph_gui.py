@@ -9,6 +9,7 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolb
 from matplotlib.figure import Figure
 
 from .graphing import intersections, sample
+from .project_integration import save_snapshot_dialog
 
 
 def open_graph(parent=None):
@@ -42,6 +43,7 @@ def open_graph(parent=None):
     canvas.get_tk_widget().pack(fill="both", expand=True)
 
     curves = []
+    last_snapshot = {}
 
     def draw():
         nonlocal curves
@@ -51,6 +53,8 @@ def open_graph(parent=None):
             if not 1 <= len(expressions) <= 8:
                 raise ValueError("Enter one to eight functions separated by semicolons.")
             curves = [(item, *sample(item, float(lower), float(upper))) for item in expressions]
+            last_snapshot["parameters"] = {"expressions": expressions, "min_x": float(lower), "max_x": float(upper), "shade_signed_area": bool(shade.get()), "mark_intersections": bool(mark_crossings.get())}
+            last_snapshot["results"] = {"curves": [{"expression": item, "x": np.asarray(x).tolist(), "y": np.asarray(y).tolist()} for item, x, y in curves]}
             axes.clear()
             for item, x, y in curves:
                 axes.plot(x, y, label=item)
@@ -93,6 +97,17 @@ def open_graph(parent=None):
         except OSError as error:
             messagebox.showerror("CSV export failed", str(error))
 
+    def save_to_project():
+        if not last_snapshot:
+            messagebox.showinfo("Save to project", "Plot at least one function first.", parent=window)
+            return
+        saved = save_snapshot_dialog(window, title="Function graph: " + "; ".join(last_snapshot["parameters"]["expressions"]),
+            module="Graphing Studio", parameters=last_snapshot["parameters"],
+            results=last_snapshot["results"])
+        if saved:
+            status.set("Saved graph snapshot #" + str(saved) + " to project archive.")
+
+    ttk.Button(controls, text="Save to project", command=save_to_project).pack(side="left", padx=5)
     ttk.Button(controls, text="Export CSV", command=export_data).pack(side="left", padx=5)
     draw()
     if parent is None:
