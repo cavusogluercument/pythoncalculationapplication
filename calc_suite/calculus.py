@@ -16,8 +16,8 @@ def parse(expression):
     def visit(node):
         if isinstance(node, ast.Constant) and type(node.value) in (int, float):
             return sp.Rational(str(node.value))
-        if isinstance(node, ast.Name) and node.id in ("x", "pi", "E"):
-            return {"x": X, "pi": sp.pi, "E": sp.E}[node.id]
+        if isinstance(node, ast.Name) and node.id in ("x", "y", "z", "pi", "E"):
+            return {"x": X, "y": sp.Symbol("y", real=True), "z": sp.Symbol("z", real=True), "pi": sp.pi, "E": sp.E}[node.id]
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
             value = visit(node.operand)
             return -value if isinstance(node.op, ast.USub) else value
