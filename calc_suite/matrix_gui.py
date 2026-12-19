@@ -1,10 +1,12 @@
 """Interactive exact linear-system workspace."""
 
 import tkinter as tk
+from tkinter import messagebox
 from tkinter import ttk
 
 from .matrix import cramer, determinant, inverse, solve
 from .matrix_analysis import eigen_analysis, lu_decomposition, matrix_rank, qr_decomposition, trace
+from .project_integration import save_snapshot_dialog
 
 
 def open_studio(parent=None):
@@ -96,7 +98,23 @@ def open_studio(parent=None):
         except (ValueError, ZeroDivisionError) as error:
             output.insert("end", f"Error: {error}")
 
+
+    def save_to_project():
+        result_text = output.get("1.0", "end").strip()
+        if not result_text:
+            messagebox.showinfo("Save to project", "Calculate a result first.", parent=window)
+            return
+        values = [[entry.get().strip() for entry in row] for row in cells]
+        calculation_id = save_snapshot_dialog(
+            window, title="Matrix " + method.get(), module="Matrix Studio",
+            parameters={"method": method.get(), "matrix_and_rhs": values},
+            results={"display": result_text})
+        if calculation_id:
+            tk.messagebox.showinfo("Project archive", "Saved calculation #" + str(calculation_id),
+                                   parent=window)
+
     ttk.Button(controls, text="Resize matrix", command=build).pack(side="left", padx=12)
+    ttk.Button(controls, text="Save to project", command=save_to_project).pack(side="left", padx=4)
     ttk.Button(panel, text="Calculate", command=calculate).pack(fill="x", pady=8)
     output.pack(fill="both", expand=True)
     build()
