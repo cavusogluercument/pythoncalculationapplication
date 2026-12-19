@@ -47,7 +47,7 @@ The following images are captured from the actual main desktop calculator using 
 | Matrix | `python -m calc_suite.matrix_gui` | Linear systems, determinants, inverse, row reduction |
 | Calculus | `python -m calc_suite.calculus_gui` | Symbolic derivatives, integrals, limits, Taylor polynomials, LaTeX copy and derivative explanations |
 | Graphing | `python -m calc_suite.graph_gui` | Up to eight functions, sampled intersections, signed-area shading, zoom/pan and CSV export |
-| Algebra | `python -m calc_suite.algebra_gui` | Equation solving, factorization and simplification |
+| Algebra | `python -m calc_suite.algebra_gui` | Polynomial roots, linear systems, factorization, expansion and simplification |
 | Control Systems | `python -m calc_suite.control_gui` | Time/frequency response and control analysis |
 | Statistics | `python -m calc_suite.statistics_gui` | Descriptive statistics and statistical analysis |
 | Machine Learning | `python -m calc_suite.ml_gui` | Introductory regression/classification workflows |
