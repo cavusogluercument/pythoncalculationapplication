@@ -23,7 +23,7 @@
 - Modular calculation engines with input validation.\n- DC circuit analysis using modified nodal analysis (MNA), with node voltages and branch currents.
 - Interactive grid-based DC schematic design with resistor/source placement, node labels, ground selection, JSON persistence and netlist export.\n- Single-frequency AC steady-state analysis using complex RMS phasors for RLC networks.\n- Balanced three-phase power, star/delta phase relationships and ideal power-factor correction sizing.\n- Transformer turns ratio, equivalent-circuit referral, approximate voltage regulation, copper/core losses and efficiency.\n- RLC resonance frequency, quality factor, approximate bandwidth and impedance magnitude/phase sweeps.
 - Sampled waveform FFT, harmonic spectrum, voltage/current THD, RMS and real-power analysis.
-- HTML engineering report generation with simulation summaries, input parameters and waveform plots.
+- HTML, PDF and Excel engineering report exports with simulation summaries, input parameters and waveform plots.
 - Tkinter desktop application with dark navy / teal styling.
 - Separate workspaces for mathematics, engineering, science and data.
 - Unit conversion for length, mass, pressure, energy, speed, volume and temperature.
@@ -50,7 +50,7 @@ Individual workspace screenshots are stored in [`docs/screenshots/`](docs/screen
 |---|---|---|
 | Main Calculator | `python -m calc_suite.gui` | Scientific functions, electrical basics, session history and CSV export |\n| DC Circuit Solver | `python -m calc_suite.circuit_gui` | DC modified nodal analysis with resistors, current sources and voltage sources |
 | Engineering Report Generator | `calc_suite.engineering_report.generate_transient_report(...)` | HTML simulation report and companion waveform PNG |
-| Transient Simulation Studio | `python -m calc_suite.transient_gui` | RC/RL/RLC step, sine and square excitation, initial conditions, zoomable plots, cursor measurements, CSV/PNG export and HTML engineering reports |\n| Circuit Designer | `python -m calc_suite.circuit_designer_gui` | Grid-based R/L/C/source schematic editor, save/load, netlist export, DC and AC phasor solve |\n| AC Circuit Solver | `python -m calc_suite.ac_circuit_gui` | Single-frequency AC phasor analysis with R, L, C and complex sources |\n| RLC Resonance Analyzer | `python -m calc_suite.resonance_gui` | Series/parallel resonance, Q factor, bandwidth and impedance frequency response |\n| Three-Phase Power Studio | `python -m calc_suite.three_phase_gui` | Three-phase P/Q/S, star/delta phase values and ideal capacitor-bank sizing |\n| Transformer Analysis | `python -m calc_suite.transformer_gui` | Turns ratio, equivalent impedance referral, approximate regulation, losses and efficiency |
+| Transient Simulation Studio | `python -m calc_suite.transient_gui` | RC/RL/RLC step, sine and square excitation, initial conditions, zoomable plots, cursor measurements, CSV/PNG/HTML/PDF/Excel export |\n| Circuit Designer | `python -m calc_suite.circuit_designer_gui` | Grid-based R/L/C/source schematic editor, save/load, netlist export, DC and AC phasor solve |\n| AC Circuit Solver | `python -m calc_suite.ac_circuit_gui` | Single-frequency AC phasor analysis with R, L, C and complex sources |\n| RLC Resonance Analyzer | `python -m calc_suite.resonance_gui` | Series/parallel resonance, Q factor, bandwidth and impedance frequency response |\n| Three-Phase Power Studio | `python -m calc_suite.three_phase_gui` | Three-phase P/Q/S, star/delta phase values and ideal capacitor-bank sizing |\n| Transformer Analysis | `python -m calc_suite.transformer_gui` | Turns ratio, equivalent impedance referral, approximate regulation, losses and efficiency |
 | Power Quality Analyzer | `python -m calc_suite.power_quality_gui` | CSV waveform import, FFT harmonic spectrum, voltage/current THD, RMS and real power |
 | Matrix | `python -m calc_suite.matrix_gui` | Exact Gauss-Jordan, Cramer, inverse, LU/QR decompositions, eigenvalues/eigenvectors, rank and trace |
 | Calculus | `python -m calc_suite.calculus_gui` | Symbolic derivatives, integrals, limits, Taylor polynomials, LaTeX copy and derivative explanations |
@@ -91,7 +91,7 @@ source .venv/bin/activate
 Install and launch:
 
 ```bash
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[dev,reports]"
 python -m calc_suite.gui
 ```
 
