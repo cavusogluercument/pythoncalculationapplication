@@ -1,6 +1,6 @@
 import pytest
 
-from calc_suite.statistics import describe, regression
+from calc_suite.statistics import compare, describe, regression
 
 
 def test_describe():
@@ -18,3 +18,11 @@ def test_regression():
 def test_invalid():
     with pytest.raises(ValueError):
         describe([1])
+
+
+def test_correlation():
+    assert compare([1, 2, 3], [2, 4, 6], "Pearson correlation")["statistic"] == pytest.approx(1)
+
+
+def test_welch():
+    assert compare([1, 2, 3], [1, 2, 3], "Welch t-test")["p_value"] == pytest.approx(1)
