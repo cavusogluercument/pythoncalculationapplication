@@ -204,6 +204,7 @@ def run() -> None:
         "Physics Studio": ("physics_gui", "open_physics"),
         "Chemistry Studio": ("chemistry_gui", "open_chemistry"),
         "Unit Converter": ("units_gui", "open_units"),
+        "Project Manager": ("project_manager_gui", "open_project_manager"),
     }
     navigation = ttk.LabelFrame(panel, text="Workspaces", padding=8)
     navigation.pack(fill="x", pady=8)
@@ -217,7 +218,7 @@ def run() -> None:
 
     categories = {
         "Mathematics": ("Matrix Studio", "Calculus Studio", "Graphing Studio", "Algebra Studio"),
-        "Engineering": ("Control Systems Studio", "Mechanical Engineering Studio"),
+        "Engineering": ("Control Systems Studio", "Mechanical Engineering Studio", "Project Manager"),
         "Science & data": ("Statistics Studio", "Machine Learning Studio", "Physics Studio", "Chemistry Studio", "Unit Converter"),
     }
     for column, (category, names) in enumerate(categories.items()):
