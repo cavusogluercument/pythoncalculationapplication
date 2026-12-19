@@ -204,3 +204,7 @@ Run `python -m calc_suite.statistics_gui`. Enter comma-separated observations fo
 Statistics Studio supports Pearson and Spearman correlations, two-sided Welch independent-sample and paired t-tests, scatter plots and box plots. Users must assess sampling assumptions and interpret p-values in context.
 
 Additional statistics tools: Shapiro-Wilk normality test, Student-t 95% confidence interval for the mean, and classical one-way ANOVA (two groups in the desktop UI, multiple groups in the Python API). Classical ANOVA assumes independent observations and equal group variances.
+
+## Machine Learning Evaluation Studio
+
+Run `python -m calc_suite.ml_gui` to calculate MAE, MSE, RMSE, R², binary confusion matrix, accuracy, precision, recall, F1 and ROC AUC from supplied predictions. Undefined metrics are shown as NaN. ROC AUC accepts continuous scores; the current plot displays scores by class, not a ROC curve.
