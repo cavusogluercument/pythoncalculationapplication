@@ -1,12 +1,14 @@
 """Control systems frequency response workspace."""
 
 import tkinter as tk
+
+import numpy as np
 from tkinter import ttk
 
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
 
-from .control import analyze, impulse_response, nyquist, step_metrics, step_response
+from .control import analyze, impulse_response, nyquist, pid_closed_loop, root_locus, step_metrics, step_response
 
 
 def open_control(parent=None):
@@ -88,6 +90,50 @@ def open_control(parent=None):
         except (ValueError, ArithmeticError) as error:
             status.set(str(error))
 
+    def controller():
+        popup = tk.Toplevel(window)
+        popup.title("PID and Root Locus")
+        inputs = []
+        for label, value in (("Kp", "1"), ("Ki", "0"), ("Kd", "0"), ("Maximum locus gain", "100")):
+            ttk.Label(popup, text=label).pack()
+            field = ttk.Entry(popup)
+            field.insert(0, value)
+            field.pack()
+            inputs.append(field)
+        info = tk.StringVar()
+        ttk.Label(popup, textvariable=info, wraplength=650).pack()
+        fig = Figure(figsize=(7, 5), dpi=100)
+        a, b = fig.subplots(2, 1)
+        plot = FigureCanvasTkAgg(fig, master=popup)
+
+        def simulate():
+            try:
+                num, den = [[float(v) for v in field.get().split(",")] for field in fields[:2]]
+                kp, ki, kd, maximum = [float(field.get()) for field in inputs]
+                cn, cd = pid_closed_loop(num, den, kp, ki, kd)
+                t, y = step_response(cn, cd, float(fields[4].get()))
+                roots = root_locus(num, den, np.linspace(0, maximum, 300))
+                a.clear()
+                b.clear()
+                a.plot(t, y)
+                a.set_title("Closed-loop PID step response")
+                for poles in roots:
+                    b.scatter(poles.real, poles.imag, s=2, color="teal")
+                b.axvline(0, color="gray")
+                b.set_title("Plant root locus (proportional gain)")
+                b.set_xlabel("Real")
+                b.set_ylabel("Imaginary")
+                info.set("Closed-loop denominator stable: " + str(analyze(cn, cd)["stable"]))
+                fig.tight_layout()
+                plot.draw()
+            except (ValueError, ArithmeticError) as error:
+                info.set(str(error))
+
+        ttk.Button(popup, text="Simulate", command=simulate).pack()
+        plot.get_tk_widget().pack(fill="both", expand=True)
+        simulate()
+
+    ttk.Button(panel, text="PID / Root Locus", command=controller).pack(fill="x")
     ttk.Button(panel, text="Analyze", command=draw).pack(fill="x", pady=6)
     ttk.Button(panel, text="Nyquist / Impulse", command=extra_plots).pack(fill="x")
     ttk.Label(panel, textvariable=status, wraplength=800).pack(fill="x")
