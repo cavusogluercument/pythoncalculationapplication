@@ -193,6 +193,12 @@ def run() -> None:
         open_algebra(root)
 
     ttk.Button(panel, text="Algebra Studio", command=launch_algebra).pack(fill="x", pady=4)
+    def launch_control():
+        from .control_gui import open_control
+
+        open_control(root)
+
+    ttk.Button(panel, text="Control Systems Studio", command=launch_control).pack(fill="x", pady=4)
     root.bind("<Return>", lambda _event: calculate())
     rebuild()
     root.mainloop()
