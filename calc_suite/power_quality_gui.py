@@ -2,6 +2,8 @@
 
 import csv
 import tkinter as tk
+from tkinter import messagebox
+from .project_integration import save_snapshot_dialog
 from tkinter import filedialog, messagebox, ttk
 
 import matplotlib
@@ -70,6 +72,7 @@ def open_studio():
     canvas = FigureCanvasTkAgg(figure, master=root)
     canvas.get_tk_widget().pack(fill="both", expand=True)
     output = tk.Text(root, height=8, bg="#1c293b", fg="#e5edf8", wrap="word")
+    last_snapshot = {}
     output.pack(fill="x", pady=8)
 
     def analyze():
@@ -79,6 +82,10 @@ def open_studio():
             result = analyze_power_quality(
                 voltage, current, float(variables["Sample rate (Hz)"].get()),
                 float(variables["Fundamental (Hz)"].get()), int(variables["Max harmonic"].get()))
+            last_snapshot["parameters"] = {key: variable.get() for key, variable in variables.items()}
+            last_snapshot["results"] = {key: value for key, value in result.items() if key not in ("voltage_spectrum", "current_spectrum")}
+            last_snapshot["results"]["voltage_spectrum"] = [v.tolist() for v in result["voltage_spectrum"]]
+            last_snapshot["results"]["current_spectrum"] = [v.tolist() for v in result["current_spectrum"]]
             v_freq, v_amp = result["voltage_spectrum"]
             i_freq, i_amp = result["current_spectrum"]
             voltage_axis.clear()
@@ -107,7 +114,18 @@ def open_studio():
         except (ValueError, OSError, KeyError, csv.Error) as error:
             messagebox.showerror("Power quality input error", str(error))
 
+    def save_to_project():
+        if not last_snapshot:
+            messagebox.showinfo("Save to project", "Analyze waveforms first.", parent=window)
+            return
+        saved = save_snapshot_dialog(window, title="Power quality harmonic analysis",
+            module="Power Quality Studio", parameters=last_snapshot["parameters"],
+            results=last_snapshot["results"])
+        if saved:
+            messagebox.showinfo("Project archive", "Saved calculation #" + str(saved), parent=window)
+
     ttk.Button(root, text="Analyze waveforms", command=analyze).pack(fill="x")
+    ttk.Button(root, text="Save to project", command=save_to_project).pack(fill="x", pady=4)
     window.mainloop()
 
 
