@@ -200,3 +200,5 @@ The PID / Root Locus workspace simulates ideal PID unity negative feedback and s
 ## Statistics Studio
 
 Run `python -m calc_suite.statistics_gui`. Enter comma-separated observations for descriptive statistics and histograms, or paired X and Y observations for simple linear regression, R² and slope p-value. Variance and standard deviation use sample (n-1) normalization.
+
+Statistics Studio supports Pearson and Spearman correlations, two-sided Welch independent-sample and paired t-tests, scatter plots and box plots. Users must assess sampling assumptions and interpret p-values in context.
