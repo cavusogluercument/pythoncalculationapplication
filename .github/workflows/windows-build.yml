@@ -1,0 +1,48 @@
+name: Windows desktop build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - desktop.py
+      - .github/workflows/windows-build.yml
+      - calc_suite/**
+      - pyproject.toml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -e ".[dev]" "pyinstaller>=6,<7"
+      - name: Run calculation tests
+        run: python -m pytest -q
+      - name: Package desktop application
+        run: python -m PyInstaller --noconfirm --clean --windowed --onedir --name CalculationSuite --collect-submodules calc_suite desktop.py
+      - name: Verify executable
+        shell: pwsh
+        run: |
+          $exe = Resolve-Path dist/CalculationSuite/CalculationSuite.exe
+          $process = Start-Process $exe -PassThru
+          Start-Sleep -Seconds 15
+          $process.Refresh()
+          if ($process.HasExited) { throw "Desktop executable exited during startup" }
+          Stop-Process -Id $process.Id -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CalculationSuite-Windows-x64
+          path: dist/CalculationSuite/
+          if-no-files-found: error
