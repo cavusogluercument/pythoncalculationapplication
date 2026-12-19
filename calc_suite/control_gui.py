@@ -6,7 +6,7 @@ from tkinter import ttk
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
 
-from .control import analyze, step_response
+from .control import analyze, impulse_response, nyquist, step_metrics, step_response
 
 
 def open_control(parent=None):
@@ -50,11 +50,46 @@ def open_control(parent=None):
             step_axis.grid(alpha=0.25)
             figure.tight_layout()
             canvas.draw()
-            status.set("Strictly stable denominator: " + str(result["stable"]) + " | Poles: " + str(result["poles"]))
+            summary = "Strictly stable denominator: " + str(result["stable"]) + " | Poles: " + str(result["poles"])
+            if result["stable"] and den[-1] != 0 and num[-1] != 0:
+                metrics = step_metrics(time, response, num[-1] / den[-1])
+                summary += " | Sampled metrics: " + str(metrics)
+            status.set(summary)
+        except (ValueError, ArithmeticError) as error:
+            status.set(str(error))
+
+    def extra_plots():
+        try:
+            num, den = [[float(v) for v in field.get().split(",")] for field in fields[:2]]
+            response = nyquist(num, den, float(fields[2].get()), float(fields[3].get()))
+            popup = tk.Toplevel(window)
+            popup.title("Nyquist and impulse analysis")
+            extra = Figure(figsize=(8, 6), dpi=100)
+            a, b = extra.subplots(2, 1)
+            a.plot(response.real, response.imag)
+            a.plot(response.real, -response.imag, linestyle="--")
+            a.plot(-1, 0, "rx")
+            a.set_title("Sampled Nyquist response")
+            a.set_xlabel("Real")
+            a.set_ylabel("Imaginary")
+            a.grid(True)
+            try:
+                t, y = impulse_response(num, den, float(fields[4].get()))
+                b.plot(t, y)
+                b.set_title("Impulse response")
+                b.set_xlabel("Time (s)")
+            except ValueError as error:
+                b.set_title(str(error))
+            extra.tight_layout()
+            plot = FigureCanvasTkAgg(extra, master=popup)
+            NavigationToolbar2Tk(plot, popup).update()
+            plot.get_tk_widget().pack(fill="both", expand=True)
+            plot.draw()
         except (ValueError, ArithmeticError) as error:
             status.set(str(error))
 
     ttk.Button(panel, text="Analyze", command=draw).pack(fill="x", pady=6)
+    ttk.Button(panel, text="Nyquist / Impulse", command=extra_plots).pack(fill="x")
     ttk.Label(panel, textvariable=status, wraplength=800).pack(fill="x")
     NavigationToolbar2Tk(canvas, panel).update()
     canvas.get_tk_widget().pack(fill="both", expand=True)
