@@ -29,7 +29,7 @@
 - Unit conversion for length, mass, pressure, energy, speed, volume and temperature.
 - Persistent local calculation history (up to 5,000 records) with CSV export.
 - SQLite engineering project manager with create, rename, archive, delete, calculation inspection and portable JSON import/export.
-- Transient, Matrix and Calculus workspaces can save calculation snapshots directly into a selected project.
+- Transient, Matrix, Calculus, Three Phase, Transformer and Power Quality workspaces can save calculation snapshots directly into a selected project.
 - Project archives support portable JSON import/export and calculation detail inspection.
 - Multi-curve graphing with estimated intersections and sampled-data CSV export.
 - LaTeX expression export and common-rule derivative explanations.
