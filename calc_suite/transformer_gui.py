@@ -1,6 +1,8 @@
 """Transformer ratio, equivalent circuit and performance workspace."""
 
 import tkinter as tk
+from tkinter import messagebox
+from .project_integration import save_snapshot_dialog
 from tkinter import messagebox, ttk
 
 from .transformer import (
@@ -52,6 +54,7 @@ def open_studio():
     ttk.Combobox(root, textvariable=load_type, values=("lagging", "leading", "unity"),
                  state="readonly").pack(fill="x")
     output = tk.Text(root, height=16, bg="#1c293b", fg="#e5edf8", wrap="word")
+    last_snapshot = {}
     output.pack(fill="both", expand=True, pady=10)
 
     def calculate():
@@ -69,6 +72,8 @@ def open_studio():
             referred = referred_impedance(
                 complex(v["Equivalent resistance (Ω)"], v["Equivalent reactance (Ω)"]),
                 v["Primary turns"] / v["Secondary turns"])
+            last_snapshot["parameters"] = {**v, "load_type": load_type.get()}
+            last_snapshot["results"] = {"secondary_voltage_v": secondary, "regulation_percent": regulation, "copper_loss_w": copper, "performance": performance, "referred_impedance_ohm": [referred.real, referred.imag]}
             output.delete("1.0", "end")
             output.insert("end", "IDEAL TRANSFORMER\n")
             output.insert("end", f"  Turns ratio Np/Ns: {v['Primary turns'] / v['Secondary turns']:.6g}\n")
@@ -85,7 +90,18 @@ def open_studio():
         except (ValueError, OverflowError, ZeroDivisionError) as error:
             messagebox.showerror("Invalid transformer input", str(error))
 
+    def save_to_project():
+        if not last_snapshot:
+            messagebox.showinfo("Save to project", "Analyze the transformer first.", parent=window)
+            return
+        saved = save_snapshot_dialog(window, title="Transformer performance analysis",
+            module="Transformer Studio", parameters=last_snapshot["parameters"],
+            results=last_snapshot["results"])
+        if saved:
+            messagebox.showinfo("Project archive", "Saved calculation #" + str(saved), parent=window)
+
     ttk.Button(root, text="Analyze transformer", command=calculate).pack(fill="x")
+    ttk.Button(root, text="Save to project", command=save_to_project).pack(fill="x", pady=4)
     calculate()
     window.mainloop()
 
