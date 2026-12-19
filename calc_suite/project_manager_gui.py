@@ -4,6 +4,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 from .project_store import ProjectStore
+from .project_report_exports import export_project_pdf, export_project_xlsx
 
 
 def open_project_manager(parent=None, store=None):
@@ -138,6 +139,28 @@ def open_project_manager(parent=None, store=None):
         except (OSError, ValueError, KeyError) as error:
             messagebox.showerror("Export", str(error), parent=window)
 
+
+    def export_report(kind):
+        item = selected_project()
+        if not item:
+            messagebox.showinfo("Project report", "Select a project first.", parent=window)
+            return
+        is_pdf = kind == "PDF"
+        extension = ".pdf" if is_pdf else ".xlsx"
+        filename = "engineering_project_report" + extension
+        filetypes = [("PDF report", "*.pdf")] if is_pdf else [("Excel workbook", "*.xlsx")]
+        path = filedialog.asksaveasfilename(parent=window, defaultextension=extension,
+                                             initialfile=filename, filetypes=filetypes)
+        if not path:
+            return
+        try:
+            exporter = export_project_pdf if is_pdf else export_project_xlsx
+            exporter(database, item["id"], path)
+            status.set(kind + " project report exported: " + path)
+            messagebox.showinfo("Project report", kind + " report created successfully.", parent=window)
+        except (OSError, ValueError, KeyError, RuntimeError) as error:
+            messagebox.showerror("Project report", str(error), parent=window)
+
     def import_project():
         path = filedialog.askopenfilename(parent=window,
             filetypes=[("Calculation Suite project", "*.json")])
@@ -173,6 +196,10 @@ def open_project_manager(parent=None, store=None):
     transfer.pack(fill="x", pady=(6, 0))
     ttk.Button(transfer, text="Import JSON", command=import_project).pack(side="left", fill="x", expand=True)
     ttk.Button(transfer, text="Export JSON", command=export_project).pack(side="left", fill="x", expand=True, padx=(4, 0))
+    reports = ttk.Frame(left)
+    reports.pack(fill="x", pady=(6, 0))
+    ttk.Button(reports, text="Export PDF report", command=lambda: export_report("PDF")).pack(side="left", fill="x", expand=True)
+    ttk.Button(reports, text="Export Excel report", command=lambda: export_report("Excel")).pack(side="left", fill="x", expand=True, padx=(4, 0))
     projects.bind("<<TreeviewSelect>>", show_project)
     refresh()
     if parent is None:
