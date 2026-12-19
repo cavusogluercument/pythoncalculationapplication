@@ -202,3 +202,7 @@ python -m calc_suite.integral_visualizer_gui
 ```
 
 Enter a function and finite integration bounds to view the curve, signed area, exact symbolic integral, and left/right/midpoint Riemann approximation. Change the rectangle count to explore approximation error. Export the plot to PNG or PDF, or save the numeric curve and summary to an engineering project.
+
+
+### Algebra Studio — step-by-step equations
+Algebra Studio solves polynomial equations and small linear systems. Polynomial explanations show standard form, degree, factorization, and (for quadratics) coefficients, discriminant and quadratic formula, followed by substitution checks. Linear-system explanations show the coefficient and augmented matrices, RREF, pivot columns and whether the system is inconsistent, unique or underdetermined. Results can be archived in Engineering Project Manager.
