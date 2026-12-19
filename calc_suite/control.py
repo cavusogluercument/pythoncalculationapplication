@@ -80,3 +80,26 @@ def step_metrics(time, response, final_value):
         "settling_time": float(time[index]) if index < len(time) else None,
         "overshoot_percent": float(max(0, (np.max(normalized) - 1) * 100)),
     }
+
+
+def pid_closed_loop(numerator, denominator, kp, ki, kd):
+    """Ideal PID with unity negative feedback; return polynomial coefficients."""
+    analyze(numerator, denominator, count=2)
+    if not np.isfinite([kp, ki, kd]).all():
+        raise ValueError("PID gains must be finite.")
+    controller = [kd, kp, ki] if ki else [kd, kp]
+    controller_den = [1, 0] if ki else [1]
+    num = np.polymul(numerator, controller)
+    den = np.polyadd(np.polymul(denominator, controller_den), num)
+    if not np.any(den):
+        raise ValueError("Degenerate closed-loop denominator.")
+    return np.trim_zeros(num, "f") if np.any(num) else np.array([0.0]), np.trim_zeros(den, "f")
+
+
+def root_locus(numerator, denominator, gains):
+    """Sample roots of D(s)+K*N(s) for nonnegative gains."""
+    analyze(numerator, denominator, count=2)
+    gains = np.asarray(gains, dtype=float)
+    if gains.ndim != 1 or not np.isfinite(gains).all() or np.any(gains < 0):
+        raise ValueError("Gains must be a finite nonnegative vector.")
+    return [np.roots(np.polyadd(denominator, gain*np.asarray(numerator))) for gain in gains]
