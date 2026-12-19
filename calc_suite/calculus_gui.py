@@ -5,7 +5,7 @@ from tkinter import ttk
 
 import sympy as sp
 
-from .calculus import X, derivative, integral, limit, parse
+from .calculus import X, derivative, integral, integral_explanation, limit, parse, taylor
 
 
 def open_calculus(parent=None):
@@ -17,7 +17,7 @@ def open_calculus(parent=None):
     ttk.Label(panel, text="CALCULUS STUDIO", font=("Segoe UI", 20, "bold")).pack(anchor="w")
     mode = tk.StringVar(value="Indefinite integral")
     ttk.Combobox(panel, textvariable=mode, state="readonly", values=(
-        "Indefinite integral", "Definite integral", "Derivative", "Limit"
+        "Indefinite integral", "Definite integral", "Derivative", "Limit", "Taylor polynomial"
     )).pack(fill="x", pady=8)
     expression = ttk.Entry(panel)
     expression.pack(fill="x", pady=8)
@@ -28,11 +28,11 @@ def open_calculus(parent=None):
         ttk.Button(keys, text=token, command=lambda t=token: expression.insert(tk.INSERT, t)).grid(row=i//7, column=i%7)
     bounds = ttk.Frame(panel)
     bounds.pack(fill="x", pady=8)
-    ttk.Label(bounds, text="Lower bound / limit point").pack(side="left")
+    ttk.Label(bounds, text="Lower bound / limit point / center").pack(side="left")
     lower = ttk.Entry(bounds, width=10)
     lower.pack(side="left", padx=5)
     lower.insert(0, "0")
-    ttk.Label(bounds, text="Upper bound").pack(side="left")
+    ttk.Label(bounds, text="Upper bound / Taylor degree").pack(side="left")
     upper = ttk.Entry(bounds, width=10)
     upper.pack(side="left", padx=5)
     upper.insert(0, "2")
@@ -46,6 +46,8 @@ def open_calculus(parent=None):
             expr = parse(source)
             if operation == "Derivative":
                 result = derivative(source)
+            elif operation == "Taylor polynomial":
+                result = taylor(source, lower.get(), int(upper.get()))
             elif operation == "Limit":
                 result = limit(source, lower.get())
             elif operation == "Definite integral":
@@ -54,8 +56,10 @@ def open_calculus(parent=None):
                 result = integral(source)
             output.insert("end", "Input: " + str(expr) + "\n\n")
             output.insert("end", "Result:\n" + sp.pretty(result))
+            if operation in ("Indefinite integral", "Definite integral"):
+                output.insert("end", "\n\nIntegration rules:\n" + "\n".join(integral_explanation(source)))
             if operation == "Indefinite integral" and not result.has(sp.Integral):
-                output.insert("end", " + C\n\n")
+                output.insert("end", "\n\nAntiderivative: " + str(result) + " + C\n\n")
                 check = sp.simplify(sp.diff(result, X) - expr)
                 output.insert("end", "Derivative check: " + ("Verified" if check == 0 else str(check)))
             elif operation == "Definite integral" and result.is_number:
