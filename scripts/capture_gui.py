@@ -70,7 +70,7 @@ def capture_main_calculator():
 
 def capture_workspace(module_name):
     module = importlib.import_module(module_name)
-    launch = getattr(module, "open_studio", None) or getattr(module, "run", None)
+    launch = (getattr(module, "open_studio", None) or getattr(module, "run", None) or next((getattr(module, name) for name in dir(module) if name.startswith("open_") and callable(getattr(module, name))), None))
     if not callable(launch):
         return False
     original = tk.Tk.mainloop
