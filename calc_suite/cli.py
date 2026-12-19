@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from . import __version__
-from . import core
+from . import __version__, core
 
 
 def _number(prompt: str) -> float:
