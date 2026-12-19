@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from calc_suite.control import analyze, impulse_response, nyquist, step_metrics, step_response
+from calc_suite.control import analyze, impulse_response, nyquist, pid_closed_loop, root_locus, step_metrics, step_response
 
 
 def test_low_pass():
@@ -39,3 +39,14 @@ def test_metrics():
     time, response = step_response([1], [1, 1], 10, 1001)
     metrics = step_metrics(time, response, 1)
     assert metrics["settling_time"] == pytest.approx(3.92, abs=0.02)
+
+
+def test_proportional_feedback():
+    num, den = pid_closed_loop([1], [1, 1], 2, 0, 0)
+    np.testing.assert_allclose(num, [2])
+    np.testing.assert_allclose(den, [1, 3])
+
+
+def test_root_locus():
+    roots = root_locus([1], [1, 1], [0, 2])
+    np.testing.assert_allclose(roots, [[-1], [-3]])
