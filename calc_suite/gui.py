@@ -7,7 +7,7 @@ import tkinter as tk
 from datetime import datetime, timezone
 from tkinter import filedialog, messagebox, ttk
 
-from . import core, engineering, science
+from . import core, engineering, linear, science
 
 OPERATIONS = {
     "Kinetic energy": (science.kinetic_energy, ("Mass (kg)", "Velocity (m/s)"), "J"),
@@ -20,6 +20,8 @@ OPERATIONS = {
     "Subtraction": (core.subtract, ("A", "B"), ""),
     "Multiplication": (core.multiply, ("A", "B"), ""),
     "Ohm voltage": (core.ohms_law_voltage, ("Current (A)", "Resistance (Ω)"), "V"),
+    "Matrix determinant": (linear.determinant2, ("a", "b", "c", "d"), ""),
+    "Linear system": (linear.solve2, ("a", "b", "c", "d", "e", "f"), ""),
     "Addition": (core.add, ("A", "B"), ""),
     "Division": (core.divide, ("Dividend", "Divisor"), ""),
     "Triangle area": (core.triangle_area, ("Base (m)", "Height (m)"), "m²"),
@@ -34,6 +36,7 @@ OPERATIONS = {
 
 
 TR = {
+    "Matrix determinant": "Matris determinantı", "Linear system": "Lineer denklem sistemi",
     "Kinetic energy": "Kinetik enerji", "Ideal gas pressure": "İdeal gaz basıncı",
     "Logarithm": "Logaritma", "Sine": "Sinüs", "Cosine": "Kosinüs",
     "Square root": "Karekök", "Exponential": "Üstel fonksiyon",
@@ -70,7 +73,7 @@ def run() -> None:
     operations = {tr(key): value for key, value in OPERATIONS.items()}
     root = tk.Tk()
     root.title("Python Calculation Suite")
-    root.geometry("900x700")
+    root.geometry("900x820")
     root.minsize(620, 560)
     root.configure(bg="#101827")
     style = ttk.Style(root)
