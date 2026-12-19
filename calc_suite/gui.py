@@ -195,6 +195,7 @@ def run() -> None:
     studios = {
         "Matrix Studio": ("matrix_gui", "open_studio"),
         "Calculus Studio": ("calculus_gui", "open_calculus"),
+        "Integral Visualizer": ("integral_visualizer_gui", "open_integral_visualizer"),
         "Graphing Studio": ("graph_gui", "open_graph"),
         "Algebra Studio": ("algebra_gui", "open_algebra"),
         "Control Systems Studio": ("control_gui", "open_control"),
@@ -217,7 +218,7 @@ def run() -> None:
             messagebox.showerror("Workspace unavailable", str(error))
 
     categories = {
-        "Mathematics": ("Matrix Studio", "Calculus Studio", "Graphing Studio", "Algebra Studio"),
+        "Mathematics": ("Matrix Studio", "Calculus Studio", "Integral Visualizer", "Graphing Studio", "Algebra Studio"),
         "Engineering": ("Control Systems Studio", "Mechanical Engineering Studio", "Project Manager"),
         "Science & data": ("Statistics Studio", "Machine Learning Studio", "Physics Studio", "Chemistry Studio", "Unit Converter"),
     }
