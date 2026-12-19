@@ -154,3 +154,47 @@ class ProjectStore:
             item["results"] = json.loads(item.pop("results_json"))
             records.append(item)
         return records
+
+
+    def export_project(self, project_id, output_path):
+        """Export project metadata and calculation snapshots as portable JSON."""
+        project = self.get_project(project_id)
+        if project is None:
+            raise KeyError(f"Project {project_id} does not exist.")
+        payload = {
+            "format": "python-calculation-suite-project",
+            "schema_version": SCHEMA_VERSION,
+            "project": project,
+            "calculations": self.list_calculations(project_id),
+        }
+        target = Path(output_path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        temporary = target.with_suffix(target.suffix + ".tmp")
+        temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False),
+                             encoding="utf-8")
+        temporary.replace(target)
+        return target
+
+    def import_project(self, input_path):
+        """Import a portable project JSON document as a new project."""
+        source = Path(input_path)
+        payload = json.loads(source.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict) or payload.get("format") != "python-calculation-suite-project":
+            raise ValueError("This file is not a supported Calculation Suite project export.")
+        project = payload.get("project")
+        calculations = payload.get("calculations")
+        if not isinstance(project, dict) or not isinstance(calculations, list):
+            raise ValueError("Project export is missing required data.")
+        project_id = self.create_project(project.get("name", ""), project.get("description", ""))
+        try:
+            for item in calculations:
+                if not isinstance(item, dict):
+                    raise ValueError("Invalid calculation entry in project export.")
+                self.add_calculation(
+                    project_id, item.get("title", ""), item.get("module", ""),
+                    item.get("parameters", {}), item.get("results", {}),
+                )
+        except (TypeError, ValueError, KeyError):
+            self.delete_project(project_id)
+            raise
+        return project_id
