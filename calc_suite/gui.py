@@ -8,7 +8,6 @@ from datetime import datetime, timezone
 from tkinter import filedialog, messagebox, ttk
 
 from . import core, electrical, engineering, linear, science
-from .matrix_gui import open_studio
 
 OPERATIONS = {
     "Series RLC impedance": (electrical.rlc_impedance, ("Resistance (Ω)", "Inductance (H)", "Capacitance (F)", "Frequency (Hz)"), "Ω"),
@@ -187,6 +186,7 @@ def run() -> None:
         "Mechanical Engineering Studio": ("mechanical_gui", "open_mechanical"),
         "Physics Studio": ("physics_gui", "open_physics"),
         "Chemistry Studio": ("chemistry_gui", "open_chemistry"),
+        "Unit Converter": ("units_gui", "open_units"),
     }
     navigation = ttk.LabelFrame(panel, text="Workspaces", padding=8)
     navigation.pack(fill="x", pady=8)
