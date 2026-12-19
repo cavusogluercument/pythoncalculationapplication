@@ -202,3 +202,5 @@ The PID / Root Locus workspace simulates ideal PID unity negative feedback and s
 Run `python -m calc_suite.statistics_gui`. Enter comma-separated observations for descriptive statistics and histograms, or paired X and Y observations for simple linear regression, R² and slope p-value. Variance and standard deviation use sample (n-1) normalization.
 
 Statistics Studio supports Pearson and Spearman correlations, two-sided Welch independent-sample and paired t-tests, scatter plots and box plots. Users must assess sampling assumptions and interpret p-values in context.
+
+Additional statistics tools: Shapiro-Wilk normality test, Student-t 95% confidence interval for the mean, and classical one-way ANOVA (two groups in the desktop UI, multiple groups in the Python API). Classical ANOVA assumes independent observations and equal group variances.
