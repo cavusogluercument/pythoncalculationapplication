@@ -1,6 +1,7 @@
 """Dark desktop calculator using the Python standard library."""
 
 import csv
+import math
 import tkinter as tk
 from datetime import datetime, timezone
 from tkinter import filedialog, messagebox, ttk
@@ -12,6 +13,12 @@ OPERATIONS = {
     "Ideal gas pressure": (science.ideal_gas_pressure, ("Moles", "Temperature (K)", "Volume (m³)"), "Pa"),
     "Logarithm": (science.logarithm, ("Value", "Base"), ""),
     "Sine": (science.sine_degrees, ("Angle (degrees)",), ""),
+    "Cosine": (lambda angle: math.cos(math.radians(angle)), ("Angle (degrees)",), ""),
+    "Square root": (math.sqrt, ("Value",), ""),
+    "Exponential": (math.exp, ("Value",), ""),
+    "Subtraction": (core.subtract, ("A", "B"), ""),
+    "Multiplication": (core.multiply, ("A", "B"), ""),
+    "Ohm voltage": (core.ohms_law_voltage, ("Current (A)", "Resistance (Ω)"), "V"),
     "Addition": (core.add, ("A", "B"), ""),
     "Division": (core.divide, ("Dividend", "Divisor"), ""),
     "Triangle area": (core.triangle_area, ("Base (m)", "Height (m)"), "m²"),
@@ -70,6 +77,8 @@ def run() -> None:
         function, _, unit = OPERATIONS[choice.get()]
         try:
             values = [float(entry.get().replace(",", ".")) for entry in entries]
+            if not all(map(math.isfinite, values)):
+                raise ValueError("Inputs must be finite.")
             answer = function(*values)
             output = f"{answer:.10g}" if isinstance(answer, float) else str(answer)
             result.set(f"{output} {unit}".strip())
