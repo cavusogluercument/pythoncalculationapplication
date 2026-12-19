@@ -3,6 +3,11 @@
 ## 3.0.1 — Unreleased
 
 ### Added
+- Control Systems Studio project snapshots with poles, frequency response and step-response samples.
+- Graphing Studio project snapshots with function expressions and sampled x/y curve data.
+- Circuit Designer project snapshots containing schematic topology and solved DC/AC results.
+
+### Added
 - Project archive actions for three-phase power, transformer and power-quality analysis.
 - NumPy-aware JSON normalization for calculation snapshots, including harmonic spectrum arrays.
 
