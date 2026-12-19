@@ -1,7 +1,9 @@
 """Dark desktop calculator using the Python standard library."""
 
+import csv
 import tkinter as tk
-from tkinter import ttk
+from datetime import datetime, timezone
+from tkinter import filedialog, messagebox, ttk
 
 from . import core, engineering, science
 
@@ -50,6 +52,7 @@ def run() -> None:
     fields.pack(fill="x", pady=12)
     entries = []
     result = tk.StringVar(value="Ready")
+    records = []
     history = tk.Listbox(panel, bg="#1c293b", fg="white", height=6)
 
     def rebuild(_event=None):
@@ -71,6 +74,7 @@ def run() -> None:
             output = f"{answer:.10g}" if isinstance(answer, float) else str(answer)
             result.set(f"{output} {unit}".strip())
             history.insert(0, f"{choice.get()}: {result.get()}")
+            records.append((datetime.now(timezone.utc).isoformat(), choice.get(), str(values), result.get()))
         except (ValueError, ArithmeticError) as error:
             result.set(f"Error: {error}")
 
@@ -82,7 +86,30 @@ def run() -> None:
     footer = ttk.Frame(panel)
     footer.pack(fill="x", pady=(12, 0))
     ttk.Button(footer, text="Copy result", command=lambda: copy_result()).pack(side="left")
-    ttk.Button(footer, text="Clear history", command=lambda: history.delete(0, tk.END)).pack(side="right")
+    ttk.Button(footer, text="Clear history", command=lambda: clear_history()).pack(side="right")
+
+    ttk.Button(footer, text="Export CSV", command=lambda: export_csv()).pack(side="left", padx=8)
+
+    def clear_history():
+        history.delete(0, tk.END)
+        records.clear()
+
+    def export_csv():
+        if not records:
+            messagebox.showinfo("Export", "No calculations to export.")
+            return
+        path = filedialog.asksaveasfilename(defaultextension=".csv", filetypes=[("CSV", "*.csv")])
+        if not path:
+            return
+        try:
+            with open(path, "w", encoding="utf-8-sig", newline="") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(("UTC time", "Operation", "Inputs", "Result"))
+                writer.writerows(records)
+        except OSError as error:
+            messagebox.showerror("Export failed", str(error))
+        else:
+            messagebox.showinfo("Export", "Calculation history saved.")
 
     def copy_result():
         root.clipboard_clear()
