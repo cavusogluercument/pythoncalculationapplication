@@ -28,3 +28,20 @@ def regression(x, y):
     fit = stats.linregress(x, y)
     return {"slope": fit.slope, "intercept": fit.intercept,
             "r_squared": fit.rvalue**2, "p_value": fit.pvalue}
+
+
+def compare(x, y, method):
+    x, y = data(x), data(y)
+    if method in ("Pearson correlation", "Spearman correlation"):
+        if x.size != y.size or np.ptp(x) == 0 or np.ptp(y) == 0:
+            raise ValueError("Correlation requires paired, nonconstant observations.")
+        result = stats.pearsonr(x, y) if method == "Pearson correlation" else stats.spearmanr(x, y)
+    elif method == "Welch t-test":
+        result = stats.ttest_ind(x, y, equal_var=False)
+    elif method == "Paired t-test":
+        if x.size != y.size:
+            raise ValueError("Paired samples must have equal lengths.")
+        result = stats.ttest_rel(x, y)
+    else:
+        raise ValueError("Unknown statistical method.")
+    return {"statistic": float(result.statistic), "p_value": float(result.pvalue)}
