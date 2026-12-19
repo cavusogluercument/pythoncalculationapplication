@@ -3,9 +3,13 @@
 import tkinter as tk
 from tkinter import ttk
 
-from . import core, engineering
+from . import core, engineering, science
 
 OPERATIONS = {
+    "Kinetic energy": (science.kinetic_energy, ("Mass (kg)", "Velocity (m/s)"), "J"),
+    "Ideal gas pressure": (science.ideal_gas_pressure, ("Moles", "Temperature (K)", "Volume (m³)"), "Pa"),
+    "Logarithm": (science.logarithm, ("Value", "Base"), ""),
+    "Sine": (science.sine_degrees, ("Angle (degrees)",), ""),
     "Addition": (core.add, ("A", "B"), ""),
     "Division": (core.divide, ("Dividend", "Divisor"), ""),
     "Triangle area": (core.triangle_area, ("Base (m)", "Height (m)"), "m²"),
