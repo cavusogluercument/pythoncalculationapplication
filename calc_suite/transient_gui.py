@@ -11,6 +11,7 @@ from matplotlib.figure import Figure
 
 from .transient_solver import simulate_series_transient
 from .engineering_report import generate_transient_report
+from .report_exports import export_transient_pdf, export_transient_xlsx
 
 
 def open_studio():
@@ -168,6 +169,36 @@ def open_studio():
         except (ValueError, OSError) as error:
             messagebox.showerror("Report generation", str(error))
 
+    def export_pdf():
+        result = getattr(window, "last_result", None)
+        if result is None:
+            messagebox.showinfo("PDF export", "Run a simulation first.")
+            return
+        path = filedialog.asksaveasfilename(defaultextension=".pdf",
+                                             filetypes=[("PDF report", "*.pdf")])
+        if not path:
+            return
+        try:
+            export_transient_pdf(result, path, parameters=getattr(window, "last_parameters", {}))
+            summary.set(f"PDF report exported: {path}")
+        except (RuntimeError, ValueError, OSError) as error:
+            messagebox.showerror("PDF export", str(error))
+
+    def export_xlsx():
+        result = getattr(window, "last_result", None)
+        if result is None:
+            messagebox.showinfo("Excel export", "Run a simulation first.")
+            return
+        path = filedialog.asksaveasfilename(defaultextension=".xlsx",
+                                             filetypes=[("Excel workbook", "*.xlsx")])
+        if not path:
+            return
+        try:
+            export_transient_xlsx(result, path, parameters=getattr(window, "last_parameters", {}))
+            summary.set(f"Excel workbook exported: {path}")
+        except (RuntimeError, ValueError, OSError) as error:
+            messagebox.showerror("Excel export", str(error))
+
     def export_png():
         path = filedialog.asksaveasfilename(defaultextension=".png",
                                              filetypes=[("PNG image", "*.png")])
@@ -180,7 +211,9 @@ def open_studio():
     ttk.Button(actions, text="Run simulation", command=simulate).pack(side="left", expand=True, fill="x")
     ttk.Button(actions, text="Export CSV", command=export_csv).pack(side="left", expand=True, fill="x", padx=4)
     ttk.Button(actions, text="Export PNG", command=export_png).pack(side="left", expand=True, fill="x")
-    ttk.Button(actions, text="Engineering report", command=export_report).pack(side="left", expand=True, fill="x", padx=4)
+    ttk.Button(actions, text="HTML report", command=export_report).pack(side="left", expand=True, fill="x", padx=4)
+    ttk.Button(actions, text="PDF", command=export_pdf).pack(side="left", expand=True, fill="x", padx=4)
+    ttk.Button(actions, text="Excel", command=export_xlsx).pack(side="left", expand=True, fill="x", padx=4)
     simulate()
     window.mainloop()
 
