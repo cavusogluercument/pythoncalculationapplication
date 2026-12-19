@@ -39,6 +39,18 @@ python -m calc_suite.gui
 
 Includes ten calculation options, input validation and in-memory session history. Linux users may need to install the system Python Tkinter package.
 
+## Desktop screenshots
+
+[![Desktop screenshots](https://github.com/cavusogluercument/pythoncalculationapplication/actions/workflows/screenshots.yml/badge.svg)](https://github.com/cavusogluercument/pythoncalculationapplication/actions/workflows/screenshots.yml)
+
+Screenshots are captured from the actual Tkinter application on Linux using Xvfb. Once the capture workflow succeeds, the images below are available in the repository.
+
+| Home | Mathematics | Engineering |
+|---|---|---|
+| ![Home screen](docs/screenshots/home.png) | ![Triangle area calculation](docs/screenshots/mathematics.png) | ![DC power calculation](docs/screenshots/engineering.png) |
+
+[Capture workflow and downloadable artifacts](https://github.com/cavusogluercument/pythoncalculationapplication/actions/workflows/screenshots.yml)
+
 ## Engineering tools
 
 | Tool | Formula | Output |
