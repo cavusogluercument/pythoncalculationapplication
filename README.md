@@ -39,7 +39,7 @@ Launch the dark-themed Tkinter interface:
 python -m calc_suite.gui
 ```
 
-Includes twenty calculation options, input validation, in-memory session history, clipboard result copying, history clearing and Enter-key calculation. The desktop interface uses a dark navy and teal visual identity. Linux users may need to install the system Python Tkinter package.
+Includes twenty-two calculation options, input validation, in-memory session history, clipboard result copying, history clearing and Enter-key calculation. The desktop interface uses a dark navy and teal visual identity. Linux users may need to install the system Python Tkinter package.
 
 ## Turkish interface / Türkçe arayüz
 
@@ -67,6 +67,11 @@ Screenshots are captured from the actual Tkinter application on Linux using Xvfb
 ## Export calculation history
 
 Use **Export CSV** in the desktop application to save UTC timestamps, operation names, inputs and results in an Excel-compatible UTF-8 CSV file. History remains in memory until exported or cleared.
+
+## Linear algebra
+
+- 2×2 matrix determinant: `ad - bc`.
+- Solve `ax + by = e`, `cx + dy = f` for `(x, y)`; singular systems are rejected.
 
 ## Scientific tools
 
