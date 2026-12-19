@@ -3,6 +3,10 @@
 ## 3.0.1 — Unreleased
 
 ### Added
+- Algebra Studio supports polynomial root solving and small linear systems with matrix-form output.
+- Safe expression parsing supports x, y and z symbols.
+
+### Added
 - Calculus Studio can copy supported expressions as LaTeX and display common-rule derivative explanations.
 - Formula helper functions include unit tests.
 
