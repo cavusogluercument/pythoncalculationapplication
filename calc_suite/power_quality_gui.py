@@ -2,7 +2,6 @@
 
 import csv
 import tkinter as tk
-from tkinter import messagebox
 from .project_integration import save_snapshot_dialog
 from tkinter import filedialog, messagebox, ttk
 
@@ -12,7 +11,7 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 import numpy as np
 
-from .power_quality import analyze_power_quality
+from .power_quality import analyze_power_quality, voltage_events
 
 
 def _load_column(path, column):
@@ -44,6 +43,7 @@ def open_studio():
         "Sample rate (Hz)": tk.StringVar(value="5000"),
         "Fundamental (Hz)": tk.StringVar(value="50"),
         "Max harmonic": tk.StringVar(value="25"),
+        "Nominal voltage (V RMS)": tk.StringVar(value="230"),
     }
     fields = ttk.Frame(root)
     fields.pack(fill="x")
@@ -82,6 +82,10 @@ def open_studio():
             result = analyze_power_quality(
                 voltage, current, float(variables["Sample rate (Hz)"].get()),
                 float(variables["Fundamental (Hz)"].get()), int(variables["Max harmonic"].get()))
+            events = voltage_events(voltage, float(variables["Sample rate (Hz)"].get()),
+                                    float(variables["Fundamental (Hz)"].get()),
+                                    float(variables["Nominal voltage (V RMS)"].get()))
+            result["voltage_events"] = events
             last_snapshot["parameters"] = {key: variable.get() for key, variable in variables.items()}
             last_snapshot["results"] = {key: value for key, value in result.items() if key not in ("voltage_spectrum", "current_spectrum")}
             last_snapshot["results"]["voltage_spectrum"] = [v.tolist() for v in result["voltage_spectrum"]]
@@ -110,6 +114,9 @@ def open_studio():
             output.insert("end", f"Active power: {result['active_power_w']:.6g} W\n")
             output.insert("end", f"Apparent power: {result['apparent_power_va']:.6g} VA\n")
             output.insert("end", f"True power factor: {result['power_factor']:.6g}\n")
+            output.insert("end", f"\nVoltage events: {len(events['events'])}\n")
+            for event in events["events"]:
+                output.insert("end", f"{event['kind']}: {event['start_s']:.3f}–{event['end_s']:.3f} s; {event['min_rms']:.3g}–{event['max_rms']:.3g} V RMS\n")
             output.insert("end", "\nTHD estimates depend on sampling, windowing and record length. Use synchronized, uniformly sampled voltage/current records and validate instrument settings.")
         except (ValueError, OSError, KeyError, csv.Error) as error:
             messagebox.showerror("Power quality input error", str(error))
