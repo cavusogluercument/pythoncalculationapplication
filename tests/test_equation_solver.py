@@ -57,3 +57,28 @@ def test_constant_polynomial_equation_steps_do_not_crash():
 
     steps = polynomial_solution_steps("5=0")
     assert any("degree: 0" in step.lower() for step in steps)
+
+
+
+def test_three_variable_linear_system():
+    result, matrix, vector = solve_linear_system(
+        ["x+y+z=6", "x-y=0", "y-z=0"], ("x", "y", "z")
+    )
+    assert result == sp.FiniteSet((2, 2, 2))
+    assert matrix.shape == (3, 3)
+    assert vector.shape == (3, 1)
+
+
+def test_three_variable_system_with_complex_coefficients_not_supported():
+    with pytest.raises(ValueError):
+        solve_linear_system(["x+y+z=1", "x*y=2"], ("x", "y", "z"))
+
+
+def test_reject_variable_not_selected():
+    with pytest.raises(ValueError):
+        solve_linear_system(["x+z=2"], ("x", "y"))
+
+
+def test_two_variable_order_is_respected():
+    result, _, _ = solve_linear_system(["x+2*y=5", "3*x-y=4"], ("y", "x"))
+    assert result == sp.FiniteSet((sp.Rational(11, 7), sp.Rational(13, 7)))
