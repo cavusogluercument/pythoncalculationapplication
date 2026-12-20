@@ -1,1 +1,29 @@
-Actual application screenshots\nhome.png\nmathematics.png\nengineering.png\nac-circuit.png\nalgebra.png\ncircuit-designer.png\ncircuit.png\ncomplex.png\ncontrol.png\ngraph.png\nintegral-visualizer.png\nmatrix.png\nmechanical.png\nml.png\nphysics.png\npower-quality.png\nproject-manager.png\nresonance.png\nstatistics.png\nthree-phase.png\ntransformer.png\ntransient.png\nunits.png\n\nCapture issues\ncalc_suite.calculus_gui: UnboundLocalError: cannot access local variable 'show_solution_steps' where it is not associated with a value\ncalc_suite.chemistry_gui: RuntimeError: Screenshot was not created correctly: docs/screenshots/chemistry.png\n
+Actual application screenshots
+home.png
+mathematics.png
+engineering.png
+matrix.png
+calculus.png
+integral-visualizer.png
+graph.png
+algebra.png
+complex.png
+circuit.png
+ac-circuit.png
+circuit-designer.png
+transient.png
+resonance.png
+three-phase.png
+control.png
+transformer.png
+power-quality.png
+mechanical.png
+project-manager.png
+statistics.png
+ml.png
+physics.png
+chemistry.png
+units.png
+
+Capture issues
+None
