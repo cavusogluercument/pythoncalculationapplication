@@ -1,5 +1,6 @@
 """Complex Numbers Studio desktop workspace."""
 
+from .ui_theme import create_window
 import tkinter as tk
 from tkinter import messagebox, ttk
 
@@ -8,7 +9,7 @@ from .project_integration import save_snapshot_dialog
 
 
 def open_complex_numbers(parent=None):
-    window = tk.Toplevel(parent) if parent else tk.Tk()
+    window = create_window(parent)
     window.title("Complex Numbers Studio")
     window.geometry("850x650")
     panel = ttk.Frame(window, padding=18)

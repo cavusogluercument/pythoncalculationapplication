@@ -1,4 +1,3 @@
-import sympy as sp
 
 from calc_suite.formula_tools import derivative_steps, to_latex
 

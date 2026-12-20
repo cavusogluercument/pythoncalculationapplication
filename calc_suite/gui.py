@@ -9,6 +9,8 @@ from tkinter import filedialog, messagebox, ttk
 
 from . import core, electrical, engineering, linear, science
 from .history_store import load_history, save_history
+from .ui_theme import create_window
+from .workspaces import WORKSPACE_GROUPS, launch_workspace
 
 OPERATIONS = {
     "Series RLC impedance": (electrical.rlc_impedance, ("Resistance (Ω)", "Inductance (H)", "Capacitance (F)", "Frequency (Hz)"), "Ω"),
@@ -83,21 +85,10 @@ def run() -> None:
         return TR.get(value, value) if language == "tr" else value
 
     operations = {tr(key): value for key, value in OPERATIONS.items()}
-    root = tk.Tk()
+    root = create_window()
     root.title("Python Calculation Suite")
-    root.geometry("1100x950")
-    root.minsize(800, 740)
-    root.configure(bg="#101827")
-    style = ttk.Style(root)
-    style.theme_use("clam")
-    style.configure(".", background="#101827", foreground="#e5edf8", font=("Segoe UI", 11))
-    style.configure("TEntry", fieldbackground="#263449", foreground="white")
-    style.configure("TCombobox", fieldbackground="#263449", background="#263449", foreground="#e5edf8", arrowcolor="#5eead4")
-    style.map("TCombobox", fieldbackground=[("readonly", "#263449"), ("!disabled", "#263449")], foreground=[("readonly", "#e5edf8")])
-    style.configure("TButton", background="#087e8b", foreground="white", padding=12)
-    style.map("TButton", background=[("active", "#0c9ba8")])
-    style.configure("Workspace.TButton", padding=5)
-    style.configure("Result.TLabel", foreground="#5eead4", font=("Segoe UI", 20, "bold"))
+    root.geometry("1100x900")
+    root.minsize(940, 720)
     panel = ttk.Frame(root, padding=24)
     panel.pack(fill="both", expand=True)
     ttk.Label(panel, text="∑  CALCULATION SUITE", font=("Segoe UI", 22, "bold")).pack(anchor="w")
@@ -190,47 +181,24 @@ def run() -> None:
         root.clipboard_clear()
         root.clipboard_append(result.get())
 
-    from importlib import import_module
-
-    studios = {
-        "Matrix Studio": ("matrix_gui", "open_studio"),
-        "Calculus Studio": ("calculus_gui", "open_calculus"),
-        "Integral Visualizer": ("integral_visualizer_gui", "open_integral_visualizer"),
-        "Graphing Studio": ("graph_gui", "open_graph"),
-        "Algebra Studio": ("algebra_gui", "open_algebra"),
-        "Complex Numbers Studio": ("complex_gui", "open_complex_numbers"),
-        "Control Systems Studio": ("control_gui", "open_control"),
-        "AC Phasor & Power Analysis": ("ac_circuit_gui", "open_studio"),
-        "Statistics Studio": ("statistics_gui", "open_statistics"),
-        "Machine Learning Studio": ("ml_gui", "open_ml"),
-        "Mechanical Engineering Studio": ("mechanical_gui", "open_mechanical"),
-        "Physics Studio": ("physics_gui", "open_physics"),
-        "Chemistry Studio": ("chemistry_gui", "open_chemistry"),
-        "Unit Converter": ("units_gui", "open_units"),
-        "Project Manager": ("project_manager_gui", "open_project_manager"),
-    }
     navigation = ttk.LabelFrame(panel, text="Workspaces", padding=8)
     navigation.pack(fill="x", pady=8)
 
-    def launch(name):
-        module, function = studios[name]
+    def launch(module, function):
         try:
-            getattr(import_module("." + module, __package__), function)(root)
-        except (ImportError, AttributeError) as error:
-            messagebox.showerror("Workspace unavailable", str(error))
+            launch_workspace(module, function, root)
+        except (ImportError, AttributeError, tk.TclError) as error:
+            messagebox.showerror("Workspace unavailable", str(error), parent=root)
 
-    categories = {
-        "Mathematics": ("Matrix Studio", "Calculus Studio", "Integral Visualizer", "Graphing Studio", "Algebra Studio", "Complex Numbers Studio"),
-        "Engineering": ("Control Systems Studio", "AC Phasor & Power Analysis", "Mechanical Engineering Studio", "Project Manager"),
-        "Science & data": ("Statistics Studio", "Machine Learning Studio", "Physics Studio", "Chemistry Studio", "Unit Converter"),
-    }
-    for column, (category, names) in enumerate(categories.items()):
+    for column, (category, entries_in_group) in enumerate(WORKSPACE_GROUPS.items()):
         navigation.columnconfigure(column, weight=1)
         group = ttk.Frame(navigation)
         group.grid(row=0, column=column, sticky="nsew", padx=4)
         ttk.Label(group, text=category).pack(anchor="w")
-        for name in names:
-            ttk.Button(group, text=name, style="Workspace.TButton", command=lambda n=name: launch(n)).pack(fill="x", pady=2)
+        for name, module, function in entries_in_group:
+            ttk.Button(group, text=name, style="Workspace.TButton",
+                       command=lambda m=module, f=function: launch(m, f)).pack(fill="x", pady=2)
+
     def filter_operations(*_args):
         query = search.get().casefold().strip()
         filtered = [name for name in operations if query in name.casefold()]

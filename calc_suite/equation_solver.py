@@ -2,7 +2,7 @@
 
 import sympy as sp
 
-from .calculus import X, parse
+from .calculus import parse
 
 
 def solve_polynomial(equation: str, variable: str = "x"):
@@ -15,17 +15,17 @@ def solve_polynomial(equation: str, variable: str = "x"):
         parts.append("0")
     if len(parts) != 2:
         raise ValueError("Enter exactly one equation.")
-    # The shared parser is intentionally restricted to x; substitute the
-    # selected variable through a local, explicit symbol mapping.
-    left = parse(parts[0])
-    right = parse(parts[1])
-    expr = sp.expand((left - right).subs(X, symbol))
+    expr = sp.expand(parse(parts[0]) - parse(parts[1]))
+    if expr.free_symbols - {symbol}:
+        raise ValueError("Equation contains variables other than the selected variable.")
     if not expr.is_polynomial(symbol):
         raise ValueError("Only polynomial equations are supported.")
     degree = sp.degree(expr, symbol)
     if degree is sp.S.NegativeInfinity or degree > 20:
         raise ValueError("Polynomial degree must be between 0 and 20.")
-    return sp.solve(sp.Eq(expr, 0), symbol), sp.factor(expr), degree
+    unrestricted = sp.Symbol(variable)
+    roots = sp.solve(expr.subs(symbol, unrestricted), unrestricted)
+    return roots, sp.factor(expr), degree
 
 
 def solve_linear_system(equations: list[str], variables: tuple[str, ...] = ("x", "y")):
@@ -67,7 +67,7 @@ def polynomial_solution_steps(equation: str, variable: str = "x"):
     parts = equation.split("=")
     right = parts[1] if len(parts) == 2 else "0"
     left = parts[0]
-    expr = sp.expand((parse(left) - parse(right)).subs(X, symbol))
+    expr = sp.expand(parse(left) - parse(right))
     poly = sp.Poly(expr, symbol)
     steps = [
         f"1. Move every term to the left: {sp.sstr(expr)} = 0.",

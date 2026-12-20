@@ -1,5 +1,6 @@
 """Statistics workspace with histogram and regression plots."""
 
+from .ui_theme import create_window
 import tkinter as tk
 from tkinter import ttk
 
@@ -11,7 +12,7 @@ from .statistics import anova, compare, data, describe, mean_interval, normality
 
 
 def open_statistics(parent=None):
-    window = tk.Toplevel(parent) if parent else tk.Tk()
+    window = create_window(parent)
     window.title("Statistics Studio")
     window.geometry("850x700")
     panel = ttk.Frame(window, padding=16)

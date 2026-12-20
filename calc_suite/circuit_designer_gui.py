@@ -5,6 +5,7 @@ click selects terminal A, the second terminal B. Node labels are electrical
 nets; repeated node names connect components electrically.
 """
 
+from .ui_theme import create_window
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
@@ -196,14 +197,14 @@ class CircuitDesigner:
             self.last_analysis = {"kind": "AC", "parameters": {"schematic": self.design.to_dict(), "frequency_hz": float(self.frequency.get())}, "results": {"frequency_hz": result["frequency_hz"], "node_voltages_rms": {node: [value.real, value.imag] for node, value in result["node_voltages_rms"].items()}, "voltage_source_currents_rms": [[value.real, value.imag] for value in result["voltage_source_currents_rms"]]}}
             from .ac_circuit_solver import polar
             self.output.delete("1.0", "end")
-            self.output.insert("end", f"AC NODE VOLTAGES — {result['frequency_hz']:g} Hz RMS\\n")
+            self.output.insert("end", f"AC NODE VOLTAGES — {result['frequency_hz']:g} Hz RMS\n")
             for node, voltage in result["node_voltages_rms"].items():
                 magnitude, phase = polar(voltage)
-                self.output.insert("end", f"{node}: {magnitude:.6g} ∠ {phase:.4g}° V\\n")
-            self.output.insert("end", "\\nVOLTAGE SOURCE CURRENTS\\n")
+                self.output.insert("end", f"{node}: {magnitude:.6g} ∠ {phase:.4g}° V\n")
+            self.output.insert("end", "\nVOLTAGE SOURCE CURRENTS\n")
             for index, current in enumerate(result["voltage_source_currents_rms"], 1):
                 magnitude, phase = polar(current)
-                self.output.insert("end", f"V{index}: {magnitude:.6g} ∠ {phase:.4g}° A\\n")
+                self.output.insert("end", f"V{index}: {magnitude:.6g} ∠ {phase:.4g}° A\n")
             self.status.set("AC phasor operating point calculated successfully.")
         except (ValueError, OverflowError) as error:
             messagebox.showerror("AC analysis", str(error))
@@ -257,10 +258,12 @@ class CircuitDesigner:
         self.status.set("Canvas cleared.")
 
 
-def open_studio():
-    root = tk.Tk()
+def open_studio(parent=None):
+    root = create_window(parent)
     CircuitDesigner(root)
-    root.mainloop()
+    if parent is None:
+        root.mainloop()
+    return root
 
 
 if __name__ == "__main__":

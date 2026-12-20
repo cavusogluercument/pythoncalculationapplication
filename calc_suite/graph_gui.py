@@ -1,6 +1,7 @@
 """Interactive two-dimensional graphing workspace."""
 
 import csv
+from .ui_theme import create_window
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
@@ -13,7 +14,7 @@ from .project_integration import save_snapshot_dialog
 
 
 def open_graph(parent=None):
-    window = tk.Toplevel(parent) if parent else tk.Tk()
+    window = create_window(parent)
     window.title("Graphing Studio")
     window.geometry("900x680")
     panel = ttk.Frame(window, padding=16)

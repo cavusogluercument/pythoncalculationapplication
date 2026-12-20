@@ -2,6 +2,7 @@
 
 import cmath
 import math
+from .ui_theme import create_window
 import tkinter as tk
 from tkinter import messagebox, ttk
 
@@ -14,7 +15,7 @@ from .three_phase import (
 
 
 def open_studio(parent=None):
-    window = tk.Toplevel(parent) if parent else tk.Tk()
+    window = create_window(parent)
     window.title("Three-Phase Power Studio")
     window.geometry("850x820")
     root = ttk.Frame(window, padding=18)

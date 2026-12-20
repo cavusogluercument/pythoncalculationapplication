@@ -1,6 +1,6 @@
 """Tkinter workspace for AC phasor, power and frequency-sweep analysis."""
 
-import math
+from .ui_theme import create_window
 import tkinter as tk
 from tkinter import messagebox, ttk
 
@@ -9,7 +9,7 @@ from .project_integration import save_snapshot_dialog
 
 
 def open_studio(parent=None):
-    window = tk.Toplevel(parent) if parent else tk.Tk()
+    window = create_window(parent)
     window.title("AC Circuit Solver — Phasor Analysis")
     window.geometry("1080x790")
     window.minsize(900, 650)
@@ -86,10 +86,20 @@ def open_studio(parent=None):
             "voltage_sources": parse_rows("Voltage sources (V; real,imag)", True),
         }
 
+    def serialize_inputs(inputs):
+        return {"nodes": inputs["nodes"], **{
+            key: [[a, b, [value.real, value.imag]] if isinstance(value, complex) else [a, b, value]
+                  for a, b, value in items]
+            for key, items in inputs.items() if key != "nodes"
+        }}
+
     def calculate():
+        last.clear()
         try:
             inputs = circuit_inputs()
-            result = solve_ac(inputs.pop("nodes"), float(frequency.get()), **inputs)
+            result = solve_ac(inputs["nodes"], float(frequency.get()), **{
+                key: value for key, value in inputs.items() if key != "nodes"
+            })
             lines = [f"Frequency: {result['frequency_hz']:g} Hz · RMS phasors", "", "NODE VOLTAGES"]
             for node, value in result["node_voltages_rms"].items():
                 magnitude, phase = polar(value)
@@ -107,12 +117,7 @@ def open_studio(parent=None):
                 )
             output.delete("1.0", "end")
             output.insert("end", "\n".join(lines))
-            last.clear()
-            last.update(parameters={"frequency_hz": float(frequency.get()), **{
-                key: [[a, b, [value.real, value.imag]] if isinstance(value, complex) else [a, b, value]
-                      for a, b, value in items]
-                for key, items in inputs.items()
-            }}, results={
+            last.update(parameters={"frequency_hz": float(frequency.get()), **serialize_inputs(inputs)}, results={
                 "node_voltages_rms": {node: [value.real, value.imag] for node, value in result["node_voltages_rms"].items()},
                 "voltage_source_currents_rms": [[value.real, value.imag] for value in result["voltage_source_currents_rms"]],
                 "source_power": [{key: value for key, value in power.items() if key != "complex_va"} for power in powers],
@@ -123,6 +128,7 @@ def open_studio(parent=None):
             messagebox.showerror("AC circuit input error", str(error), parent=window)
 
     def run_sweep():
+        last.clear()
         try:
             inputs = circuit_inputs()
             start, stop, count = float(sweep_start.get()), float(sweep_stop.get()), int(sweep_count.get())
@@ -146,7 +152,7 @@ def open_studio(parent=None):
             plt.show()
             last.clear()
             last.update(parameters={"sweep_start_hz": start, "sweep_stop_hz": stop,
-                                    "points": count, "output_node": output_node.get()},
+                                    "points": count, "output_node": output_node.get(), **serialize_inputs(inputs)},
                         results=result)
             status.set("Frequency sweep completed and can be archived.")
         except (ValueError, TypeError, ArithmeticError, OverflowError) as error:

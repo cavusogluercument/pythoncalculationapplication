@@ -1,7 +1,7 @@
 """Transformer ratio, equivalent circuit and performance workspace."""
 
+from .ui_theme import create_window
 import tkinter as tk
-from tkinter import messagebox
 from .project_integration import save_snapshot_dialog
 from tkinter import messagebox, ttk
 
@@ -14,8 +14,8 @@ from .transformer import (
 )
 
 
-def open_studio():
-    window = tk.Tk()
+def open_studio(parent=None):
+    window = create_window(parent)
     window.title("Transformer Analysis Studio")
     window.geometry("850x700")
     root = ttk.Frame(window, padding=16)
@@ -103,7 +103,9 @@ def open_studio():
     ttk.Button(root, text="Analyze transformer", command=calculate).pack(fill="x")
     ttk.Button(root, text="Save to project", command=save_to_project).pack(fill="x", pady=4)
     calculate()
-    window.mainloop()
+    if parent is None:
+        window.mainloop()
+    return window
 
 
 if __name__ == "__main__":

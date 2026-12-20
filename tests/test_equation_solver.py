@@ -82,3 +82,15 @@ def test_reject_variable_not_selected():
 def test_two_variable_order_is_respected():
     result, _, _ = solve_linear_system(["x+2*y=5", "3*x-y=4"], ("y", "x"))
     assert result == sp.FiniteSet((sp.Rational(11, 7), sp.Rational(13, 7)))
+
+def test_complex_polynomial_roots():
+    roots, _, _ = solve_polynomial("x^2+1=0")
+    assert set(roots) == {sp.I, -sp.I}
+
+
+def test_polynomial_selected_variable():
+    roots, _, degree = solve_polynomial("y^2-4=0", "y")
+    assert set(roots) == {-2, 2}
+    assert degree == 2
+    with pytest.raises(ValueError):
+        solve_polynomial("x+y=0", "y")

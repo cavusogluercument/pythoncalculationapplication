@@ -1,18 +1,17 @@
 """Interactive RLC resonance and impedance frequency-response workspace."""
 
+from .ui_theme import create_window
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-import matplotlib
-matplotlib.use("TkAgg")
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 
 from .resonance import parallel_resonance, series_frequency_response, series_resonance
 
 
-def open_studio():
-    window = tk.Tk()
+def open_studio(parent=None):
+    window = create_window(parent)
     window.title("RLC Resonance Analyzer")
     window.geometry("1000x760")
     root = ttk.Frame(window, padding=14)
@@ -78,7 +77,9 @@ def open_studio():
 
     ttk.Button(root, text="Analyze frequency response", command=analyze).pack(fill="x", pady=(8, 0))
     analyze()
-    window.mainloop()
+    if parent is None:
+        window.mainloop()
+    return window
 
 
 if __name__ == "__main__":

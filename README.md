@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/cavusogluercument/pythoncalculationapplication/actions/workflows/tests.yml"><img src="https://github.com/cavusogluercument/pythoncalculationapplication/actions/workflows/tests.yml/badge.svg?branch=main" alt="Python quality checks"></a>
   <img src="https://img.shields.io/badge/Python-3.10--3.13-blue" alt="Python 3.10 to 3.13">
-  <img src="https://img.shields.io/badge/version-3.0.1--dev-informational" alt="Version 3.0.0">
+  <img src="https://img.shields.io/badge/version-4.0.0-informational" alt="Source version 4.0.0">
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey" alt="Platforms">
 </p>
 
@@ -20,8 +20,13 @@
 
 ## Highlights
 
-- Modular calculation engines with input validation.\n- DC circuit analysis using modified nodal analysis (MNA), with node voltages and branch currents.
-- Interactive grid-based DC schematic design with resistor/source placement, node labels, ground selection, JSON persistence and netlist export.\n- Single-frequency AC steady-state analysis using complex RMS phasors for RLC networks.\n- Balanced three-phase power, star/delta phase relationships and ideal power-factor correction sizing.\n- Transformer turns ratio, equivalent-circuit referral, approximate voltage regulation, copper/core losses and efficiency.\n- RLC resonance frequency, quality factor, approximate bandwidth and impedance magnitude/phase sweeps.
+- Modular calculation engines with input validation.
+- DC circuit analysis using modified nodal analysis (MNA), with node voltages and branch currents.
+- Interactive grid-based DC schematic design with resistor/source placement, node labels, ground selection, JSON persistence and netlist export.
+- Single-frequency AC steady-state analysis using complex RMS phasors for RLC networks.
+- Balanced three-phase power, star/delta phase relationships and ideal power-factor correction sizing.
+- Transformer turns ratio, equivalent-circuit referral, approximate voltage regulation, copper/core losses and efficiency.
+- RLC resonance frequency, quality factor, approximate bandwidth and impedance magnitude/phase sweeps.
 - Sampled waveform FFT, harmonic spectrum, voltage/current THD, RMS and real-power analysis.
 - HTML, PDF and Excel engineering report exports with simulation summaries, input parameters and waveform plots.
 - Tkinter desktop application with dark navy / teal styling.
@@ -52,10 +57,18 @@ Individual workspace screenshots are stored in [`docs/screenshots/`](docs/screen
 | Workspace | Launch command | Main capabilities |
 |---|---|---|
 | Main Calculator | `python -m calc_suite.gui` | Scientific functions, electrical basics, session history and CSV export |
-| Engineering Project Manager | `python -m calc_suite.project_manager_gui` | SQLite projects, descriptions, archive, delete, calculation history and JSON portability |\n| DC Circuit Solver | `python -m calc_suite.circuit_gui` | DC modified nodal analysis with resistors, current sources and voltage sources |
+| Engineering Project Manager | `python -m calc_suite.project_manager_gui` | SQLite projects, descriptions, archive, delete, calculation history and JSON portability |
+| DC Circuit Solver | `python -m calc_suite.circuit_gui` | DC modified nodal analysis with resistors, current sources and voltage sources |
 | Engineering Report Generator | `calc_suite.engineering_report.generate_transient_report(...)` | HTML simulation report and companion waveform PNG |
-| Transient Simulation Studio | `python -m calc_suite.transient_gui` | RC/RL/RLC step, sine and square excitation, initial conditions, zoomable plots, cursor measurements, CSV/PNG/HTML/PDF/Excel export |\n| Circuit Designer | `python -m calc_suite.circuit_designer_gui` | Grid-based R/L/C/source schematic editor, save/load, netlist export, DC and AC phasor solve |\n| AC Circuit Solver | `python -m calc_suite.ac_circuit_gui` | Single-frequency AC phasor analysis with R, L, C and complex sources |\n| RLC Resonance Analyzer | `python -m calc_suite.resonance_gui` | Series/parallel resonance, Q factor, bandwidth and impedance frequency response |\n| Three-Phase Power Studio | `python -m calc_suite.three_phase_gui` | Three-phase P/Q/S, star/delta phase values and ideal capacitor-bank sizing |\n| Transformer Analysis | `python -m calc_suite.transformer_gui` | Turns ratio, equivalent impedance referral, approximate regulation, losses and efficiency |
+| Transient Simulation Studio | `python -m calc_suite.transient_gui` | RC/RL/RLC step, sine and square excitation, initial conditions, zoomable plots, cursor measurements, CSV/PNG/HTML/PDF/Excel export |
+| Circuit Designer | `python -m calc_suite.circuit_designer_gui` | Grid-based R/L/C/source schematic editor, save/load, netlist export, DC and AC phasor solve |
+| AC Circuit Solver | `python -m calc_suite.ac_circuit_gui` | Single-frequency AC phasor analysis with R, L, C and complex sources |
+| RLC Resonance Analyzer | `python -m calc_suite.resonance_gui` | Series/parallel resonance, Q factor, bandwidth and impedance frequency response |
+| Three-Phase Power Studio | `python -m calc_suite.three_phase_gui` | Three-phase P/Q/S, star/delta phase values and ideal capacitor-bank sizing |
+| Transformer Analysis | `python -m calc_suite.transformer_gui` | Turns ratio, equivalent impedance referral, approximate regulation, losses and efficiency |
 | Power Quality Analyzer | `python -m calc_suite.power_quality_gui` | CSV waveform import, FFT harmonic spectrum, voltage/current THD, RMS and real power |
+| Complex Numbers | `python -m calc_suite.complex_gui` | Complex arithmetic, polar form, roots, RMS phasors |
+| Integral Visualizer | `python -m calc_suite.integral_visualizer_gui` | Signed areas, exact integrals, Riemann sums, plot export |
 | Matrix | `python -m calc_suite.matrix_gui` | Exact Gauss-Jordan, Cramer, inverse, LU/QR decompositions, eigenvalues/eigenvectors, rank and trace |
 | Calculus | `python -m calc_suite.calculus_gui` | Symbolic derivatives, integrals, limits, Taylor polynomials, LaTeX copy and derivative explanations |
 | Graphing | `python -m calc_suite.graph_gui` | Up to eight functions, sampled intersections, signed-area shading, zoom/pan and CSV export |
@@ -68,7 +81,7 @@ Individual workspace screenshots are stored in [`docs/screenshots/`](docs/screen
 | Chemistry | `python -m calc_suite.chemistry_gui` | Molarity, dilution, pH and mole calculations |
 | Unit Converter | `python -m calc_suite.units_gui` | SI and common engineering unit conversion |
 
-The main window also provides categorized workspace launch buttons, including Engineering Project Manager, and calculation-name filtering. Workspaces open in separate windows.
+The main window exposes all 22 registered workspaces in four categories: Mathematics, Electrical, Engineering, and Science & Data. Workspaces open in separate child windows and share a consistent dark theme.
 
 ## Quick start
 
@@ -128,7 +141,7 @@ The **Windows desktop build** workflow creates a `CalculationSuite.exe` folder d
 4. Extract the complete ZIP archive.
 5. Run `CalculationSuite.exe` from the extracted folder.
 
-Keep the accompanying `_internal` directory beside the executable. This is a portable folder build, not an installer. The executable is currently unsigned. GitHub Actions artifacts are temporary downloads and expire according to GitHub's retention policy; a permanent release asset will be published separately.
+Keep the accompanying `_internal` directory beside the executable. This is a portable folder build, not an installer. The executable is currently unsigned. GitHub Actions artifacts are temporary downloads and expire according to GitHub's retention policy; Permanent published builds are listed on the [Releases page](https://github.com/cavusogluercument/pythoncalculationapplication/releases).
 
 ## Tests and code quality
 
@@ -144,10 +157,10 @@ Continuous integration runs the test suite and Ruff across Python 3.10–3.13. G
 - Engineering calculators use simplified textbook equations and SI-oriented inputs. They are educational aids, not certified design, safety or compliance software.
 - Projectile motion assumes level launch/landing height and neglects air resistance.
 - Beam deflection uses the ideal linear-elastic cantilever model with an end point load.
-- Chemistry pH calculation uses hydrogen-ion activity; the GUI's pOH display assumes 25 °C.
+- Chemistry pH calculation uses hydrogen-ion activity; pH is computed from supplied activity, not from a full chemical-equilibrium model.
 - Numerical graphing is sampled and can miss discontinuities or sharp features.
 - The Turkish interface is not yet fully translated.
-- Calculation history in the main window is session-only unless exported to CSV.
+- Calculation history is stored locally; exporting to CSV creates a portable copy.
 - The Windows package is unsigned; Windows SmartScreen may display a warning.
 
 Always independently verify calculations before using results in safety-critical, clinical, financial or production engineering decisions.
@@ -171,7 +184,7 @@ Always independently verify calculations before using results in safety-critical
 
 ## Version
 
-Current development version: **3.0.1**. The published stable release is **3.0.0**. Check [CHANGELOG.md](CHANGELOG.md) for changes and known limitations. A source version number does not mean a GitHub Release has been published.
+Source version: **4.0.0**. Check [CHANGELOG.md](CHANGELOG.md) for changes and known limitations, and [GitHub Releases](https://github.com/cavusogluercument/pythoncalculationapplication/releases) for the most recent successfully published distribution. A version bump alone does not imply a published release.
 
 ## License
 
@@ -183,7 +196,7 @@ MIT — see [LICENSE](LICENSE).
 
 ## Publishing a release
 
-A version tag matching `v*` triggers `.github/workflows/release.yml`. The workflow reruns tests and Ruff, builds and smoke-tests the Windows portable application, then creates a GitHub Release with `CalculationSuite-Windows-x64.zip`. To publish, create and push the version tag (for example, `v3.0.0`) after reviewing the release notes. A tag push is the publishing trigger; creating the workflow alone does not publish a release.
+The release workflow runs after a version change on main, a matching version tag, or a manual dispatch. It verifies the version, tests all supported Python versions, captures all real workspace screenshots, runs Windows tests and checks the packaged executable. Only then does it publish the versioned Windows ZIP, SHA-256 checksum, and screenshots archive to GitHub Releases. An already published version is not overwritten.
 
 
 ### Step-by-step calculus explanations
@@ -213,7 +226,7 @@ Algebra Studio supports systems in the selected variables `x`, `y` and `z`. Ente
 
 
 ### Complex Numbers Studio
-Launch **Mathematics → Complex Numbers Studio** from the main desktop app, or run:
+Launch **Mathematics → Complex Numbers** from the main desktop app, or run:
 
 ```bash
 python -m calc_suite.complex_gui
@@ -223,7 +236,7 @@ Features include complex addition/subtraction/multiplication/division, rectangul
 
 
 ### AC Phasor & Power Analysis
-Launch **Engineering → AC Phasor & Power Analysis** from the main desktop application, or run:
+Launch **Electrical → AC Phasor & Power** from the main desktop application, or run:
 
 ```bash
 python -m calc_suite.ac_circuit_gui
@@ -233,7 +246,7 @@ The AC workspace solves sinusoidal steady-state circuits with RMS phasors, repor
 
 
 ### Three-Phase Power Studio
-Run the dedicated desktop workspace:
+Launch **Electrical → Three-Phase Power** or run the dedicated desktop workspace:
 
 ```bash
 python -m calc_suite.three_phase_gui

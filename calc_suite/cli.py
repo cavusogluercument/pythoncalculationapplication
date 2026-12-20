@@ -25,9 +25,9 @@ def run() -> None:
         "8": ("Ohm's law — voltage", lambda: core.ohms_law_voltage(_number("Current (A): "), _number("Resistance (Ω): "))),
         "9": ("Quadratic equation roots", lambda: core.quadratic_roots(_number("a: "), _number("b: "), _number("c: "))),
     }
-    print(f"\\nPython Calculation Suite v{__version__}")
+    print(f"\nPython Calculation Suite v{__version__}")
     while True:
-        print("\\n" + "=" * 38)
+        print("\n" + "=" * 38)
         for key, (label, _) in actions.items():
             print(f"{key}. {label}")
         print("0. Exit")

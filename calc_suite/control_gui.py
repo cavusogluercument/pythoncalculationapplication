@@ -1,5 +1,6 @@
 """Control systems frequency response workspace."""
 
+from .ui_theme import create_window
 import tkinter as tk
 from tkinter import messagebox, ttk
 
@@ -21,7 +22,7 @@ from .control import (
 
 
 def open_control(parent=None):
-    window = tk.Toplevel(parent) if parent else tk.Tk()
+    window = create_window(parent)
     window.title("Control Systems Studio")
     window.geometry("900x740")
     panel = ttk.Frame(window, padding=16)

@@ -11,7 +11,7 @@ def test_complex_arithmetic():
     assert calculate(3, 4, 1, 2, "add") == 4 + 6j
     assert calculate(3, 4, 1, 2, "subtract") == 2 + 2j
     assert calculate(3, 4, 1, 2, "multiply") == -5 + 10j
-    assert calculate(3, 4, 1, 2, "divide") == pytest.approx(2 + 1j)
+    assert calculate(3, 4, 1, 2, "divide") == pytest.approx(2.2 - 0.4j)
 
 
 def test_polar_round_trip():

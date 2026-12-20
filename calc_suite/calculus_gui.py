@@ -1,5 +1,6 @@
 """Desktop workspace for symbolic calculus."""
 
+from .ui_theme import create_window
 import tkinter as tk
 from tkinter import ttk, messagebox
 
@@ -11,7 +12,7 @@ from .project_integration import save_snapshot_dialog
 
 
 def open_calculus(parent=None):
-    window = tk.Toplevel(parent) if parent else tk.Tk()
+    window = create_window(parent)
     window.title("Calculus Studio")
     window.geometry("820x640")
     panel = ttk.Frame(window, padding=20)
@@ -53,7 +54,7 @@ def open_calculus(parent=None):
         try:
             steps = derivative_steps(expression.get())
             output.delete("1.0", "end")
-            output.insert("end", "Derivative steps (common rules):\\n\\n" + "\\n".join(steps))
+            output.insert("end", "Derivative steps (common rules):\n\n" + "\n".join(steps))
         except (ValueError, SyntaxError) as error:
             messagebox.showerror("Formula error", str(error))
 
@@ -94,14 +95,13 @@ def open_calculus(parent=None):
     ttk.Button(actions, text="Calculate", command=calculate).pack(side="left", fill="x", expand=True)
     ttk.Button(actions, text="Copy LaTeX", command=copy_latex).pack(side="left", padx=5)
     ttk.Button(actions, text="Derivative steps", command=show_derivative_steps).pack(side="left")
-    ttk.Button(actions, text="Solution steps", command=show_solution_steps).pack(side="left", padx=5)
 
 
     def show_solution_steps():
         try:
             steps = calculation_steps(expression.get(), mode.get(), lower.get(), upper.get())
             output.delete("1.0", "end")
-            output.insert("end", "STEP-BY-STEP SOLUTION\\n\\n" + "\\n".join(steps))
+            output.insert("end", "STEP-BY-STEP SOLUTION\n\n" + "\n".join(steps))
             status.set("Solution outline generated. Verify each step against the result.")
         except (ValueError, SyntaxError, ArithmeticError, NotImplementedError) as error:
             messagebox.showerror("Solution steps", str(error), parent=window)
@@ -120,6 +120,7 @@ def open_calculus(parent=None):
         if calculation_id:
             status.set("Saved calculation #" + str(calculation_id) + " to project archive.")
 
+    ttk.Button(actions, text="Solution steps", command=show_solution_steps).pack(side="left", padx=5)
     ttk.Button(actions, text="Save to project", command=save_to_project).pack(side="left", padx=5)
     output.pack(fill="both", expand=True)
     if parent is None:

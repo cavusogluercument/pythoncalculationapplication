@@ -1,35 +1,34 @@
-"""Open every workspace using a real Tk display under Xvfb."""
+"""Open every registered workspace using a real Tk display under Xvfb or Windows."""
 
-import importlib
 import os
+import pkgutil
+import sys
 import tkinter as tk
 
 import pytest
 
-WORKSPACES = [
-    ("matrix_gui", "open_studio"),
-    ("calculus_gui", "open_calculus"),
-    ("graph_gui", "open_graph"),
-    ("algebra_gui", "open_algebra"),
-    ("control_gui", "open_control"),
-    ("statistics_gui", "open_statistics"),
-    ("ml_gui", "open_ml"),
-    ("mechanical_gui", "open_mechanical"),
-    ("physics_gui", "open_physics"),
-    ("chemistry_gui", "open_chemistry"),
-    ("units_gui", "open_units"),
-]
+import calc_suite
+from calc_suite.workspaces import WORKSPACES, launch_workspace
 
 
-@pytest.mark.skipif(not os.environ.get("DISPLAY"), reason="Requires Xvfb or a display")
-@pytest.mark.parametrize(("module", "launcher"), WORKSPACES)
+def test_registry_covers_all_workspace_modules():
+    discovered = {item.name for item in pkgutil.iter_modules(calc_suite.__path__)
+                  if item.name.endswith("_gui")}
+    registered = {module for _, module, _ in WORKSPACES}
+    assert registered == discovered
+    assert len(registered) == len(WORKSPACES)
+
+
+@pytest.mark.skipif(not os.environ.get("DISPLAY") and sys.platform != "win32",
+                    reason="Requires a desktop display")
+@pytest.mark.parametrize(("module", "launcher"), [(m, f) for _, m, f in WORKSPACES])
 def test_workspace_opens(module, launcher):
     root = tk.Tk()
     root.withdraw()
     errors = []
     root.report_callback_exception = lambda *args: errors.append(args)
     try:
-        getattr(importlib.import_module(f"calc_suite.{module}"), launcher)(root)
+        launch_workspace(module, launcher, root)
         root.update()
         assert any(isinstance(child, tk.Toplevel) for child in root.winfo_children())
         assert not errors

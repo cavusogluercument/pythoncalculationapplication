@@ -20,11 +20,11 @@ jobs:
         with:
           fetch-depth: 0
       - run: sudo apt-get update && sudo apt-get install -y python3-tk python3-numpy python3-scipy python3-matplotlib python3-sympy xvfb xauth imagemagick
-      - run: PYTHONPATH=. xvfb-run -a /usr/bin/python3 scripts/capture_gui.py
+      - run: PYTHONPATH=. xvfb-run -a -s '-screen 0 1600x1200x24' /usr/bin/python3 scripts/capture_gui.py
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-screenshots
-          path: docs/screenshots/*.png
+          path: docs/screenshots/
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

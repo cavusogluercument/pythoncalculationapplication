@@ -122,7 +122,7 @@ def voltage_events(samples, sample_rate_hz, fundamental_hz, nominal_rms,
         raise ValueError("Fundamental must be finite and positive.")
     if not math.isfinite(nominal_rms) or nominal_rms <= 0:
         raise ValueError("Nominal RMS must be finite and positive.")
-    if not 0 < interruption_ratio < sag_ratio < 1 < swell_ratio:
+    if not all(map(math.isfinite, (interruption_ratio, sag_ratio, swell_ratio))) or not 0 < interruption_ratio < sag_ratio < 1 < swell_ratio:
         raise ValueError("Invalid event thresholds.")
     size = round(sample_rate_hz / fundamental_hz)
     if size < 8 or len(data) < size:

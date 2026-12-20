@@ -1,11 +1,10 @@
 """Interactive time-domain transient analysis for series RC, RL and RLC circuits."""
 
 import csv
+from .ui_theme import create_window
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-import matplotlib
-matplotlib.use("TkAgg")
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
 
@@ -15,8 +14,8 @@ from .report_exports import export_transient_pdf, export_transient_xlsx
 from .project_integration import save_snapshot_dialog
 
 
-def open_studio():
-    window = tk.Tk()
+def open_studio(parent=None):
+    window = create_window(parent)
     window.title("Transient Simulation Studio")
     window.geometry("1080x780")
     root = ttk.Frame(window, padding=14)
@@ -166,7 +165,7 @@ def open_studio():
                 result, path, parameters=getattr(window, "last_parameters", {}))
             summary.set(f"Report created: {generated['html_path']} | Plot: {generated['plot_path']}")
             messagebox.showinfo("Report generated",
-                                f"HTML report and waveform image saved.\\n{generated['html_path']}")
+                                f"HTML report and waveform image saved.\n{generated['html_path']}")
         except (ValueError, OSError) as error:
             messagebox.showerror("Report generation", str(error))
 
@@ -236,7 +235,9 @@ def open_studio():
     ttk.Button(actions, text="Excel", command=export_xlsx).pack(side="left", expand=True, fill="x", padx=4)
     ttk.Button(actions, text="Save to project", command=save_to_project).pack(side="left", expand=True, fill="x", padx=4)
     simulate()
-    window.mainloop()
+    if parent is None:
+        window.mainloop()
+    return window
 
 
 if __name__ == "__main__":

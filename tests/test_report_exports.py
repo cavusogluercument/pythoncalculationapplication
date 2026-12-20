@@ -8,7 +8,7 @@ from calc_suite.transient_solver import simulate_series_transient
 
 @pytest.fixture
 def transient_result():
-    return simulate_series_transient(100, 5, 0.05, capacitance=100e-6, samples=40)
+    return simulate_series_transient(100, 5, 0.05, capacitance=100e-6, samples=80)
 
 
 def test_excel_export_creates_summary_waveforms_and_chart(tmp_path, transient_result):

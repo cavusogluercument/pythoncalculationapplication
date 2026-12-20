@@ -1,5 +1,6 @@
 """Desktop symbolic algebra and equation-solving workspace."""
 
+from .ui_theme import create_window
 import tkinter as tk
 from tkinter import messagebox, ttk
 
@@ -13,13 +14,13 @@ from .project_integration import save_snapshot_dialog
 
 
 def open_algebra(parent=None):
-    window = tk.Toplevel(parent) if parent else tk.Tk()
+    window = create_window(parent)
     window.title("Algebra Studio")
     window.geometry("820x620")
     panel = ttk.Frame(window, padding=20)
     panel.pack(fill="both", expand=True)
     ttk.Label(panel, text="ALGEBRA STUDIO", font=("Segoe UI", 20, "bold")).pack(anchor="w")
-    mode = tk.StringVar(value="Solve equation")
+    mode = tk.StringVar(value="Linear system (one equation per line)")
     variables = tk.StringVar(value="x,y,z")
     ttk.Combobox(
         panel, textvariable=mode, state="readonly",
@@ -28,7 +29,7 @@ def open_algebra(parent=None):
                 "Simplify", "Partial fractions"),
     ).pack(fill="x", pady=8)
     entry = tk.Text(panel, height=4, bg="#1c293b", fg="#e5edf8", insertbackground="white")
-    entry.insert("1.0", "x+y+z=6\\nx-y=0\\ny-z=0")
+    entry.insert("1.0", "x+y+z=6\nx-y=0\ny-z=0")
     entry.pack(fill="x", pady=8)
     variable_row = ttk.Frame(panel)
     variable_row.pack(fill="x", pady=(0, 8))
@@ -103,7 +104,7 @@ def open_algebra(parent=None):
             messagebox.showinfo("Save to project", "Calculate a result first.", parent=window)
             return
         saved = save_snapshot_dialog(
-            window, title=mode.get(), module="Algebra Studio",
+            window, title=last_snapshot["parameters"]["operation"], module="Algebra Studio",
             parameters=last_snapshot["parameters"], results=last_snapshot["results"],
         )
         if saved:

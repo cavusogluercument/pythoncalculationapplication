@@ -1,5 +1,6 @@
 """Machine learning evaluation workspace."""
 
+from .ui_theme import create_window
 import tkinter as tk
 from tkinter import ttk
 
@@ -10,7 +11,7 @@ from .ml_metrics import classification_metrics, paired, regression_metrics, roc_
 
 
 def open_ml(parent=None):
-    window = tk.Toplevel(parent) if parent else tk.Tk()
+    window = create_window(parent)
     window.title("Machine Learning Evaluation Studio")
     window.geometry("850x700")
     panel = ttk.Frame(window, padding=16)

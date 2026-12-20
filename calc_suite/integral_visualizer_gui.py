@@ -1,10 +1,9 @@
 """Interactive definite-integral graph and Riemann-sum workspace."""
 
+from .ui_theme import create_window
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-import matplotlib
-matplotlib.use("TkAgg")
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 import numpy as np
@@ -14,7 +13,7 @@ from .project_integration import save_snapshot_dialog
 
 
 def open_integral_visualizer(parent=None):
-    window = tk.Toplevel(parent) if parent else tk.Tk()
+    window = create_window(parent)
     window.title("Integral Visualizer")
     window.geometry("1100x760")
     window.minsize(850, 620)
