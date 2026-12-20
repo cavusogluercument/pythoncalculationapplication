@@ -20,6 +20,7 @@ def open_algebra(parent=None):
     panel.pack(fill="both", expand=True)
     ttk.Label(panel, text="ALGEBRA STUDIO", font=("Segoe UI", 20, "bold")).pack(anchor="w")
     mode = tk.StringVar(value="Solve equation")
+    variables = tk.StringVar(value="x,y,z")
     ttk.Combobox(
         panel, textvariable=mode, state="readonly",
         values=("Solve equation", "Polynomial roots",
@@ -27,8 +28,12 @@ def open_algebra(parent=None):
                 "Simplify", "Partial fractions"),
     ).pack(fill="x", pady=8)
     entry = tk.Text(panel, height=4, bg="#1c293b", fg="#e5edf8", insertbackground="white")
-    entry.insert("1.0", "x^2-5*x+6=0")
+    entry.insert("1.0", "x+y+z=6\\nx-y=0\\ny-z=0")
     entry.pack(fill="x", pady=8)
+    variable_row = ttk.Frame(panel)
+    variable_row.pack(fill="x", pady=(0, 8))
+    ttk.Label(variable_row, text="Variables (comma-separated, for linear systems):").pack(side="left")
+    ttk.Entry(variable_row, textvariable=variables, width=14).pack(side="left", padx=8)
     status = tk.StringVar(value="Enter an equation or system.")
     ttk.Label(panel, textvariable=status).pack(anchor="w")
     output = tk.Text(panel, bg="#1c293b", fg="#e5edf8", wrap="word")
@@ -50,11 +55,12 @@ def open_algebra(parent=None):
                 )
             elif operation == "Linear system (one equation per line)":
                 equations = [line.strip() for line in source.splitlines() if line.strip()]
-                solution, matrix, vector = solve_linear_system(equations)
+                selected_variables = tuple(item.strip() for item in variables.get().split(",") if item.strip())
+                solution, matrix, vector = solve_linear_system(equations, selected_variables)
                 result = (f"Matrix A:\n{sp.pretty(matrix)}\n\nVector b:\n"
                           f"{sp.pretty(vector)}\n\nSolution: {solution}")
                 last_snapshot.update(
-                    parameters={"operation": operation, "equations": equations},
+                    parameters={"operation": operation, "equations": equations, "variables": list(selected_variables)},
                     results={"matrix": str(matrix), "vector": str(vector),
                              "solution": str(solution)},
                 )
@@ -77,7 +83,8 @@ def open_algebra(parent=None):
                 steps = polynomial_solution_steps(source)
             elif operation == "Linear system (one equation per line)":
                 equations = [line.strip() for line in source.splitlines() if line.strip()]
-                steps = linear_system_steps(equations)["steps"]
+                selected_variables = tuple(item.strip() for item in variables.get().split(",") if item.strip())
+                steps = linear_system_steps(equations, selected_variables)["steps"]
             else:
                 messagebox.showinfo(
                     "Solution steps",
