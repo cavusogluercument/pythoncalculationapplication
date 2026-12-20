@@ -200,6 +200,7 @@ def run() -> None:
         "Algebra Studio": ("algebra_gui", "open_algebra"),
         "Complex Numbers Studio": ("complex_gui", "open_complex_numbers"),
         "Control Systems Studio": ("control_gui", "open_control"),
+        "AC Phasor & Power Analysis": ("ac_circuit_gui", "open_studio"),
         "Statistics Studio": ("statistics_gui", "open_statistics"),
         "Machine Learning Studio": ("ml_gui", "open_ml"),
         "Mechanical Engineering Studio": ("mechanical_gui", "open_mechanical"),
@@ -220,7 +221,7 @@ def run() -> None:
 
     categories = {
         "Mathematics": ("Matrix Studio", "Calculus Studio", "Integral Visualizer", "Graphing Studio", "Algebra Studio", "Complex Numbers Studio"),
-        "Engineering": ("Control Systems Studio", "Mechanical Engineering Studio", "Project Manager"),
+        "Engineering": ("Control Systems Studio", "AC Phasor & Power Analysis", "Mechanical Engineering Studio", "Project Manager"),
         "Science & data": ("Statistics Studio", "Machine Learning Studio", "Physics Studio", "Chemistry Studio", "Unit Converter"),
     }
     for column, (category, names) in enumerate(categories.items()):
