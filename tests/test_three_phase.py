@@ -48,3 +48,47 @@ def test_unbalanced_complex_power():
 def test_reject_invalid_power_factor():
     with pytest.raises(ValueError):
         power_from_line_values(400, 10, 1.2)
+
+
+
+def test_balanced_phase_sequence_and_line_voltages():
+    from calc_suite.three_phase import phase_sequence_phasors, line_to_line_phasors
+
+    phases = phase_sequence_phasors(400, "ABC")
+    lines = line_to_line_phasors(phases)
+    assert abs(phases["A"]) == pytest.approx(400 / math.sqrt(3))
+    assert abs(lines["AB"]) == pytest.approx(400)
+    assert abs(lines["BC"]) == pytest.approx(400)
+    assert abs(lines["CA"]) == pytest.approx(400)
+
+
+def test_reverse_phase_sequence_changes_b_phase_angle():
+    from calc_suite.three_phase import phase_sequence_phasors
+
+    abc = phase_sequence_phasors(400, "ABC")
+    acb = phase_sequence_phasors(400, "ACB")
+    assert math.degrees(math.atan2(abc["B"].imag, abc["B"].real)) == pytest.approx(-120)
+    assert math.degrees(math.atan2(acb["B"].imag, acb["B"].real)) == pytest.approx(120)
+
+
+def test_balanced_currents_have_zero_neutral_current():
+    from calc_suite.three_phase import neutral_current, phase_sequence_phasors
+
+    voltages = phase_sequence_phasors(400)
+    currents = {key: value / 23 for key, value in voltages.items()}
+    assert abs(neutral_current(currents)) == pytest.approx(0, abs=1e-12)
+
+
+def test_unbalanced_currents_produce_neutral_current():
+    from calc_suite.three_phase import neutral_current
+
+    result = neutral_current({"A": 10 + 0j, "B": 8 - 2j, "C": 7 + 1j})
+    assert result == pytest.approx(-25 + 1j)
+    assert abs(result) == pytest.approx(math.sqrt(626))
+
+
+def test_phase_sequence_rejects_invalid_sequence():
+    from calc_suite.three_phase import phase_sequence_phasors
+
+    with pytest.raises(ValueError):
+        phase_sequence_phasors(400, "XYZ")
