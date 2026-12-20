@@ -242,3 +242,7 @@ python -m calc_suite.three_phase_gui
 The workspace calculates balanced three-phase P/Q/S and ideal power-factor correction, displays ABC/ACB phase-sequence phasors and line-to-line voltages, and evaluates phase-by-phase complex power and neutral current for three supplied RMS phase-current phasors. Use the Save to project action to archive inputs and results in Engineering Project Manager.
 
 Current scope: the unbalanced calculation assumes supplied phase-to-neutral voltages and phase currents referenced from source to load. It is a steady-state phasor calculation, not a protection or installation design tool.
+
+
+### Voltage event screening
+Power Quality Analyzer now screens complete nonoverlapping cycle RMS blocks for sag, swell and interruption relative to nominal voltage. Event durations and RMS extrema are archived with harmonic results. This educational method is not IEC 61000-4-30 or IEEE 519 compliance certification; synchronized samples and suitable record length are required.
