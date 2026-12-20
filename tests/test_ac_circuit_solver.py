@@ -36,3 +36,52 @@ def test_polar_conversion():
 def test_invalid_frequency_rejected():
     with pytest.raises(ValueError, match="positive"):
         solve_ac(["0", "n"], 0, resistors=[("n", "0", 10)])
+
+
+
+def test_series_rlc_impedance_at_resonance_is_resistive():
+    from calc_suite.ac_circuit_solver import impedance
+
+    frequency = 50.0
+    inductance = 0.1
+    capacitance = 1 / ((2 * math.pi * frequency) ** 2 * inductance)
+    value = impedance(10, inductance, capacitance, frequency)
+    assert value.real == pytest.approx(10)
+    assert value.imag == pytest.approx(0, abs=1e-10)
+
+
+def test_complex_power_for_resistive_load():
+    from calc_suite.ac_circuit_solver import complex_power
+
+    result = complex_power(10 + 0j, 2 + 0j)
+    assert result["active_w"] == pytest.approx(20)
+    assert result["reactive_var"] == pytest.approx(0)
+    assert result["apparent_va"] == pytest.approx(20)
+    assert result["power_factor"] == pytest.approx(1)
+
+
+def test_complex_power_for_inductive_load():
+    from calc_suite.ac_circuit_solver import complex_power
+
+    result = complex_power(10 + 0j, -1j)
+    assert result["active_w"] == pytest.approx(0)
+    assert result["reactive_var"] == pytest.approx(10)
+
+
+def test_frequency_sweep_resistor_divider_is_flat():
+    from calc_suite.ac_circuit_solver import frequency_sweep
+
+    result = frequency_sweep(
+        ["0", "in", "out"], [10, 50, 1000],
+        resistors=[("in", "out", 1000), ("out", "0", 1000)],
+        voltage_sources=[("in", "0", 12)], output_node="out",
+    )
+    assert result["magnitude"] == pytest.approx([6, 6, 6])
+    assert result["phase_deg"] == pytest.approx([0, 0, 0])
+
+
+def test_frequency_sweep_rejects_invalid_frequency():
+    from calc_suite.ac_circuit_solver import frequency_sweep
+
+    with pytest.raises(ValueError):
+        frequency_sweep(["0", "n"], [10, 0], resistors=[("n", "0", 10)])
