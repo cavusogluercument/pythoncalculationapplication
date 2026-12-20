@@ -3,6 +3,12 @@
 ## 3.0.1 — Unreleased
 
 ### Added
+- ABC and ACB balanced phase-sequence phasors and line-to-line voltage conversion.
+- Unbalanced three-phase phase-by-phase complex power and neutral-current calculation.
+- Expanded Three-Phase Power Studio interface with editable phase-current phasors and project snapshot support.
+- Regression tests for phase sequence, line voltage magnitude and neutral-current behaviour.
+
+### Added
 - AC complex-power calculations with active, reactive, apparent power and power factor.
 - Series RLC impedance utility and logarithmic frequency-sweep analysis.
 - AC Phasor & Power Analysis GUI with node-voltage phasors, source power, frequency response plots and project snapshots.
