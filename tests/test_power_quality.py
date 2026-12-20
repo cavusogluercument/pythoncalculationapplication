@@ -44,3 +44,23 @@ def test_voltage_current_sample_lengths_must_match():
     _, voltage, current = sampled_signal()
     with pytest.raises(ValueError):
         analyze_power_quality(voltage, current[:-1], 5000, 50)
+
+
+def test_voltage_events_detect_sag_swell_and_interruption():
+    from calc_suite.power_quality import voltage_events
+
+    cycle = np.sqrt(2)*np.sin(2*np.pi*np.arange(100)/100)
+    signal = np.concatenate([230*cycle, 115*cycle, 115*cycle,
+                             300*cycle, np.zeros(100), 230*cycle])
+    result = voltage_events(signal, 5000, 50, 230)
+    assert [event["kind"] for event in result["events"]] == [
+        "sag", "swell", "interruption"]
+    assert result["events"][0]["duration_s"] == pytest.approx(0.04)
+
+
+def test_nominal_voltage_has_no_events():
+    from calc_suite.power_quality import voltage_events
+
+    time = np.arange(5000)/5000
+    signal = 230*np.sqrt(2)*np.sin(2*np.pi*50*time)
+    assert voltage_events(signal, 5000, 50, 230)["events"] == []
