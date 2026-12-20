@@ -86,3 +86,59 @@ def phase_impedances_power(phase_voltages, phase_currents):
             "active_w": total.real, "reactive_var": total.imag,
             "apparent_va": apparent,
             "power_factor": total.real / apparent if apparent else 1.0}
+
+
+
+def phase_sequence_phasors(line_voltage, phase_sequence="ABC"):
+    """Return balanced positive/negative sequence phase-to-neutral RMS phasors.
+
+    For a positive-sequence ABC system, phase A is the reference at 0 degrees.
+    The supplied voltage is line-to-line RMS.
+    """
+    _finite_positive("Line voltage", line_voltage)
+    if phase_sequence not in {"ABC", "ACB"}:
+        raise ValueError("Phase sequence must be ABC or ACB.")
+    phase_voltage = line_voltage / math.sqrt(3)
+    sign = -1 if phase_sequence == "ABC" else 1
+    return {
+        "A": complex(phase_voltage, 0),
+        "B": phase_voltage * complex(math.cos(sign * 2 * math.pi / 3),
+                                     math.sin(sign * 2 * math.pi / 3)),
+        "C": phase_voltage * complex(math.cos(sign * 4 * math.pi / 3),
+                                     math.sin(sign * 4 * math.pi / 3)),
+    }
+
+
+def line_to_line_phasors(phase_voltages):
+    """Calculate Vab, Vbc and Vca from phase-to-neutral voltage phasors."""
+    if set(phase_voltages) != {"A", "B", "C"}:
+        raise ValueError("Provide exactly phase A, B and C voltages.")
+    a, b, c = (complex(phase_voltages[key]) for key in ("A", "B", "C"))
+    values = (a.real, a.imag, b.real, b.imag, c.real, c.imag)
+    if not all(math.isfinite(value) for value in values):
+        raise ValueError("Phase voltages must be finite.")
+    return {"AB": a - b, "BC": b - c, "CA": c - a}
+
+
+def neutral_current(phase_currents):
+    """Return neutral conductor current phasor for currents directed source-to-load."""
+    if set(phase_currents) != {"A", "B", "C"}:
+        raise ValueError("Provide exactly phase A, B and C currents.")
+    currents = [complex(phase_currents[key]) for key in ("A", "B", "C")]
+    if not all(math.isfinite(value) for current in currents
+               for value in (current.real, current.imag)):
+        raise ValueError("Phase currents must be finite.")
+    return -sum(currents)
+
+
+def unbalanced_phase_power(phase_voltages, phase_currents):
+    """Return phase-by-phase and total complex power for an unbalanced four-wire load."""
+    result = phase_impedances_power(
+        [phase_voltages[key] for key in ("A", "B", "C")],
+        [phase_currents[key] for key in ("A", "B", "C")],
+    )
+    neutral = neutral_current(phase_currents)
+    result["neutral_current"] = neutral
+    result["neutral_current_magnitude_a"] = abs(neutral)
+    result["neutral_current_angle_deg"] = math.degrees(math.atan2(neutral.imag, neutral.real))
+    return result
