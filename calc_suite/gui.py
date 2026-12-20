@@ -198,6 +198,7 @@ def run() -> None:
         "Integral Visualizer": ("integral_visualizer_gui", "open_integral_visualizer"),
         "Graphing Studio": ("graph_gui", "open_graph"),
         "Algebra Studio": ("algebra_gui", "open_algebra"),
+        "Complex Numbers Studio": ("complex_gui", "open_complex_numbers"),
         "Control Systems Studio": ("control_gui", "open_control"),
         "Statistics Studio": ("statistics_gui", "open_statistics"),
         "Machine Learning Studio": ("ml_gui", "open_ml"),
@@ -218,7 +219,7 @@ def run() -> None:
             messagebox.showerror("Workspace unavailable", str(error))
 
     categories = {
-        "Mathematics": ("Matrix Studio", "Calculus Studio", "Integral Visualizer", "Graphing Studio", "Algebra Studio"),
+        "Mathematics": ("Matrix Studio", "Calculus Studio", "Integral Visualizer", "Graphing Studio", "Algebra Studio", "Complex Numbers Studio"),
         "Engineering": ("Control Systems Studio", "Mechanical Engineering Studio", "Project Manager"),
         "Science & data": ("Statistics Studio", "Machine Learning Studio", "Physics Studio", "Chemistry Studio", "Unit Converter"),
     }
