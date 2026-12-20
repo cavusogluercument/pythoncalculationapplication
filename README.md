@@ -230,3 +230,15 @@ python -m calc_suite.ac_circuit_gui
 ```
 
 The AC workspace solves sinusoidal steady-state circuits with RMS phasors, reports node-voltage magnitude/phase, calculates source complex power (active W, reactive var, apparent VA and power factor), and plots logarithmic frequency sweeps for a selected output node. AC solutions and sweep data can be saved to an Engineering Project Manager project. The solver uses the passive sign convention for complex power.
+
+
+### Three-Phase Power Studio
+Run the dedicated desktop workspace:
+
+```bash
+python -m calc_suite.three_phase_gui
+```
+
+The workspace calculates balanced three-phase P/Q/S and ideal power-factor correction, displays ABC/ACB phase-sequence phasors and line-to-line voltages, and evaluates phase-by-phase complex power and neutral current for three supplied RMS phase-current phasors. Use the Save to project action to archive inputs and results in Engineering Project Manager.
+
+Current scope: the unbalanced calculation assumes supplied phase-to-neutral voltages and phase currents referenced from source to load. It is a steady-state phasor calculation, not a protection or installation design tool.
