@@ -220,3 +220,13 @@ python -m calc_suite.complex_gui
 ```
 
 Features include complex addition/subtraction/multiplication/division, rectangular-to-polar conversion, De Moivre powers, nth roots and RMS phasor construction. Calculation inputs and outputs can be archived in Engineering Project Manager.
+
+
+### AC Phasor & Power Analysis
+Launch **Engineering → AC Phasor & Power Analysis** from the main desktop application, or run:
+
+```bash
+python -m calc_suite.ac_circuit_gui
+```
+
+The AC workspace solves sinusoidal steady-state circuits with RMS phasors, reports node-voltage magnitude/phase, calculates source complex power (active W, reactive var, apparent VA and power factor), and plots logarithmic frequency sweeps for a selected output node. AC solutions and sweep data can be saved to an Engineering Project Manager project. The solver uses the passive sign convention for complex power.
