@@ -2,6 +2,11 @@
 
 ## 3.0.1 — Unreleased
 
+### Added
+- Complex Numbers Studio with arithmetic, polar conversion, De Moivre powers, nth roots and RMS phasor utilities.
+- Complex-number analysis snapshots saved through Engineering Project Manager.
+- Complex arithmetic, polar round-trip, roots and phasor regression tests.
+
 ### Fixed
 - Corrected linear-system parsing so x, y and z remain distinct symbols instead of being collapsed onto the first selected variable.
 
