@@ -100,3 +100,70 @@ def polar(value):
     """Return (RMS magnitude, phase degrees) for a complex phasor."""
     value = complex(value)
     return abs(value), math.degrees(math.atan2(value.imag, value.real))
+
+
+
+def impedance(resistance=0.0, inductance=0.0, capacitance=0.0, frequency=50.0):
+    """Return series RLC impedance in ohms as a complex number."""
+    values = (resistance, inductance, capacitance, frequency)
+    if not all(math.isfinite(value) for value in values):
+        raise ValueError("R, L, C and frequency must be finite.")
+    if resistance < 0 or inductance < 0 or capacitance < 0 or frequency <= 0:
+        raise ValueError("R, L and C must be non-negative and frequency positive.")
+    if resistance == 0 and inductance == 0 and capacitance == 0:
+        raise ValueError("At least one passive component must be non-zero.")
+    omega = 2 * math.pi * frequency
+    reactance = omega * inductance
+    if capacitance:
+        reactance -= 1 / (omega * capacitance)
+    elif inductance == 0:
+        raise ValueError("A zero-capacitance, zero-inductance branch is invalid.")
+    return complex(resistance, reactance)
+
+
+def complex_power(voltage_rms, current_rms):
+    """Return complex power S = V * conjugate(I), using passive sign convention."""
+    voltage, current = complex(voltage_rms), complex(current_rms)
+    values = (voltage.real, voltage.imag, current.real, current.imag)
+    if not all(math.isfinite(value) for value in values):
+        raise ValueError("Phasors must be finite.")
+    apparent = voltage * current.conjugate()
+    magnitude = abs(apparent)
+    return {
+        "active_w": apparent.real,
+        "reactive_var": apparent.imag,
+        "apparent_va": magnitude,
+        "power_factor": abs(apparent.real) / magnitude if magnitude else 0.0,
+        "phase_angle_deg": math.degrees(math.atan2(apparent.imag, apparent.real)),
+        "complex_va": apparent,
+    }
+
+
+def frequency_sweep(nodes, frequencies, *, resistors=(), inductors=(), capacitors=(),
+                    current_sources=(), voltage_sources=(), ground="0",
+                    output_node=None, reference_node=None):
+    """Solve a circuit at each frequency and return output phasor magnitude/phase."""
+    frequencies = [float(value) for value in frequencies]
+    if not frequencies or len(frequencies) > 2000:
+        raise ValueError("Provide between 1 and 2000 sweep frequencies.")
+    if any(not math.isfinite(value) or value <= 0 for value in frequencies):
+        raise ValueError("Sweep frequencies must be finite and positive.")
+    if output_node is not None and output_node not in nodes:
+        raise ValueError("Output node is not present in the circuit.")
+    if reference_node is not None and reference_node not in nodes:
+        raise ValueError("Reference node is not present in the circuit.")
+    magnitudes, phases = [], []
+    for frequency in frequencies:
+        result = solve_ac(nodes, frequency, resistors=resistors, inductors=inductors,
+                          capacitors=capacitors, current_sources=current_sources,
+                          voltage_sources=voltage_sources, ground=ground)
+        if output_node is None:
+            value = result["voltage_source_currents_rms"][0] if result["voltage_source_currents_rms"] else 0j
+        else:
+            value = result["node_voltages_rms"][output_node]
+            if reference_node is not None:
+                value -= result["node_voltages_rms"][reference_node]
+        magnitude, phase = polar(value)
+        magnitudes.append(magnitude)
+        phases.append(phase)
+    return {"frequency_hz": frequencies, "magnitude": magnitudes, "phase_deg": phases}
