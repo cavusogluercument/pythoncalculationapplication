@@ -1,11 +1,11 @@
 """Physics calculator workspace."""
 
 import math
-from .ui_theme import create_window
 import tkinter as tk
 from tkinter import ttk
 
 from . import physical as m
+from .ui_theme import create_window
 
 TOOLS = {
     "Gravitational force": (m.gravitational_force, ("Mass 1 (kg)", "Mass 2 (kg)", "Distance (m)"), "N"),

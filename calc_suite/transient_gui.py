@@ -1,17 +1,17 @@
 """Interactive time-domain transient analysis for series RC, RL and RLC circuits."""
 
 import csv
-from .ui_theme import create_window
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
 
-from .transient_solver import simulate_series_transient
 from .engineering_report import generate_transient_report
-from .report_exports import export_transient_pdf, export_transient_xlsx
 from .project_integration import save_snapshot_dialog
+from .report_exports import export_transient_pdf, export_transient_xlsx
+from .transient_solver import simulate_series_transient
+from .ui_theme import create_window
 
 
 def open_studio(parent=None):
@@ -114,9 +114,9 @@ def open_studio(parent=None):
 
     toolbar = NavigationToolbar2Tk(canvas, root, pack_toolbar=False)
     toolbar.update()
-    toolbar.pack(fill="x")
+    toolbar.pack(fill="x", before=canvas.get_tk_widget())
     cursor_readout = tk.StringVar(value="Click a waveform to inspect its nearest sample.")
-    ttk.Label(root, textvariable=cursor_readout).pack(anchor="w", pady=3)
+    ttk.Label(root, textvariable=cursor_readout).pack(anchor="w", pady=3, before=canvas.get_tk_widget())
 
     def inspect_point(event):
         if event.inaxes is None or event.xdata is None:
@@ -226,7 +226,7 @@ def open_studio(parent=None):
             summary.set(f"Plot exported: {path}")
 
     actions = ttk.Frame(root)
-    actions.pack(fill="x", pady=(8, 0))
+    actions.pack(fill="x", pady=(8, 0), before=canvas.get_tk_widget())
     ttk.Button(actions, text="Run simulation", command=simulate).pack(side="left", expand=True, fill="x")
     ttk.Button(actions, text="Export CSV", command=export_csv).pack(side="left", expand=True, fill="x", padx=4)
     ttk.Button(actions, text="Export PNG", command=export_png).pack(side="left", expand=True, fill="x")

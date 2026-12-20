@@ -1,11 +1,11 @@
 """Mechanical engineering calculator workspace."""
 
 import math
-from .ui_theme import create_window
 import tkinter as tk
 from tkinter import ttk
 
 from . import mechanical as m
+from .ui_theme import create_window
 
 TOOLS = {
     "Normal stress": (m.stress, ("Force (N)", "Area (m²)"), "Pa"),

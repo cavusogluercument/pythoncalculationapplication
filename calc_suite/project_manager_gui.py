@@ -1,11 +1,11 @@
 """Desktop project manager for the Python Calculation Suite."""
 
-from .ui_theme import create_window
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
-from .project_store import ProjectStore
 from .project_report_exports import export_project_pdf, export_project_xlsx
+from .project_store import ProjectStore
+from .ui_theme import create_window
 
 
 def open_project_manager(parent=None, store=None):

@@ -1,13 +1,12 @@
 """Interactive exact linear-system workspace."""
 
-from .ui_theme import create_window
 import tkinter as tk
-from tkinter import messagebox
-from tkinter import ttk
+from tkinter import messagebox, ttk
 
 from .matrix import cramer, determinant, inverse, solve
 from .matrix_analysis import eigen_analysis, lu_decomposition, matrix_rank, qr_decomposition, trace
 from .project_integration import save_snapshot_dialog
+from .ui_theme import create_window
 
 
 def open_studio(parent=None):

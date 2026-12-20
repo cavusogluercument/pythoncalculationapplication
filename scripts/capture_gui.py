@@ -5,14 +5,13 @@ The script discovers GUI modules and records a manifest of successful captures.
 """
 import importlib
 import subprocess
-import tkinter as tk
 import time
+import tkinter as tk
 from pathlib import Path
 
 from PIL import Image
 
 from calc_suite.workspaces import WORKSPACES
-
 
 OUTPUT = Path("docs/screenshots")
 OUTPUT.mkdir(parents=True, exist_ok=True)
@@ -58,7 +57,7 @@ def capture_main_calculator():
 
     # Do not persist documentation examples in a real user history.
     original_load, original_save = gui.load_history, gui.save_history
-    gui.load_history = lambda: []
+    gui.load_history = list
     gui.save_history = lambda _records: None
 
     def scripted_mainloop(root, *args, **kwargs):
@@ -123,7 +122,7 @@ def main():
         try:
             if not capture_workspace(module_name, launcher):
                 failures.append(f"{module_name}: no screenshot captured")
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - report every workspace failure, then fail the capture run
             failures.append(f"{module_name}: {type(error).__name__}: {error}")
             if tk._default_root is not None:
                 tk._default_root.destroy()

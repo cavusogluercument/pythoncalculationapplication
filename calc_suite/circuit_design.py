@@ -1,10 +1,10 @@
 """Serializable schematic model and circuit netlist compiler for Circuit Designer."""
 
-from dataclasses import asdict, dataclass
 import json
+from dataclasses import asdict, dataclass
 
-from .circuit_solver import solve_dc
 from .ac_circuit_solver import solve_ac
+from .circuit_solver import solve_dc
 
 
 @dataclass
@@ -20,7 +20,7 @@ class Component:
 class CircuitDesign:
     """Grid-based two-terminal schematic model. Node IDs define electrical nets."""
 
-    ALLOWED = {"resistor", "capacitor", "inductor", "current_source", "voltage_source"}
+    ALLOWED = frozenset({"resistor", "capacitor", "inductor", "current_source", "voltage_source"})
 
     def __init__(self):
         self.components = []

@@ -1,11 +1,11 @@
 """Tkinter workspace for AC phasor, power and frequency-sweep analysis."""
 
-from .ui_theme import create_window
 import tkinter as tk
 from tkinter import messagebox, ttk
 
 from .ac_circuit_solver import complex_power, frequency_sweep, polar, solve_ac
 from .project_integration import save_snapshot_dialog
+from .ui_theme import create_window
 
 
 def open_studio(parent=None):

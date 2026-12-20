@@ -1,5 +1,5 @@
-import sympy as sp
 import pytest
+import sympy as sp
 
 from calc_suite.equation_solver import solve_linear_system, solve_polynomial
 
@@ -17,7 +17,7 @@ def test_reject_non_polynomial():
 
 
 def test_linear_system():
-    result, matrix, vector = solve_linear_system(["x+y=3", "2*x-y=0"])
+    result, matrix, _vector = solve_linear_system(["x+y=3", "2*x-y=0"])
     assert result == sp.FiniteSet((sp.Integer(1), sp.Integer(2)))
     assert matrix.shape == (2, 2)
 

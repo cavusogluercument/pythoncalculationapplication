@@ -1,5 +1,7 @@
 from pathlib import Path
+
 import pytest
+
 from calc_suite.engineering_report import generate_transient_report
 from calc_suite.transient_solver import simulate_series_transient
 

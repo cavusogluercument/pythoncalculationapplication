@@ -1,6 +1,5 @@
 """Desktop symbolic algebra and equation-solving workspace."""
 
-from .ui_theme import create_window
 import tkinter as tk
 from tkinter import messagebox, ttk
 
@@ -8,9 +7,13 @@ import sympy as sp
 
 from .algebra import calculate
 from .equation_solver import (
-    linear_system_steps, polynomial_solution_steps, solve_linear_system, solve_polynomial,
+    linear_system_steps,
+    polynomial_solution_steps,
+    solve_linear_system,
+    solve_polynomial,
 )
 from .project_integration import save_snapshot_dialog
+from .ui_theme import create_window
 
 
 def open_algebra(parent=None):

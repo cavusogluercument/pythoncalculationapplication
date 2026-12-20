@@ -1,14 +1,14 @@
 """Desktop workspace for symbolic calculus."""
 
-from .ui_theme import create_window
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import messagebox, ttk
 
 import sympy as sp
 
 from .calculus import X, derivative, integral, integral_explanation, limit, parse, taylor
 from .formula_tools import calculation_steps, derivative_steps, to_latex
 from .project_integration import save_snapshot_dialog
+from .ui_theme import create_window
 
 
 def open_calculus(parent=None):
@@ -27,8 +27,10 @@ def open_calculus(parent=None):
     expression.insert(0, "x^2+2*x")
     keys = ttk.Frame(panel)
     keys.pack(fill="x")
+    for col in range(7):
+        keys.columnconfigure(col, weight=1, uniform="key")
     for i, token in enumerate(("x", "^", "+", "-", "*", "/", "sin(", "cos(", "sqrt(", "log(", "exp(", "pi", "(", ")")):
-        ttk.Button(keys, text=token, command=lambda t=token: expression.insert(tk.INSERT, t)).grid(row=i//7, column=i%7)
+        ttk.Button(keys, text=token, width=4, command=lambda t=token: expression.insert(tk.INSERT, t)).grid(row=i//7, column=i%7, sticky="ew", padx=1, pady=1)
     bounds = ttk.Frame(panel)
     bounds.pack(fill="x", pady=8)
     ttk.Label(bounds, text="Lower bound / limit point / center").pack(side="left")

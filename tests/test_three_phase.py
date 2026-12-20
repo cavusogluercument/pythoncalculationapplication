@@ -52,7 +52,7 @@ def test_reject_invalid_power_factor():
 
 
 def test_balanced_phase_sequence_and_line_voltages():
-    from calc_suite.three_phase import phase_sequence_phasors, line_to_line_phasors
+    from calc_suite.three_phase import line_to_line_phasors, phase_sequence_phasors
 
     phases = phase_sequence_phasors(400, "ABC")
     lines = line_to_line_phasors(phases)

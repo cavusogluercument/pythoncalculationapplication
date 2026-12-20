@@ -87,9 +87,9 @@ def run() -> None:
     operations = {tr(key): value for key, value in OPERATIONS.items()}
     root = create_window()
     root.title("Python Calculation Suite")
-    root.geometry("1100x900")
+    root.geometry("1100x820")
     root.minsize(940, 720)
-    panel = ttk.Frame(root, padding=24)
+    panel = ttk.Frame(root, padding=16)
     panel.pack(fill="both", expand=True)
     ttk.Label(panel, text="∑  CALCULATION SUITE", font=("Segoe UI", 22, "bold")).pack(anchor="w")
     ttk.Label(panel, text=tr("SCIENTIFIC & ENGINEERING TOOLKIT  •  DESKTOP")).pack(anchor="w", pady=(0, 16))
@@ -106,7 +106,7 @@ def run() -> None:
     entries = []
     result = tk.StringVar(value=tr("Ready"))
     records = load_history()
-    history = tk.Listbox(panel, bg="#1c293b", fg="white", height=6)
+    history = tk.Listbox(panel, bg="#1c293b", fg="white", height=3)
     for timestamp, operation, inputs, output in records:
         history.insert(tk.END, f"{operation}: {output}")
 
@@ -114,10 +114,12 @@ def run() -> None:
         for child in fields.winfo_children():
             child.destroy()
         entries.clear()
-        for label in operations[choice.get()][1]:
-            ttk.Label(fields, text=tr(label)).pack(anchor="w")
+        for index, label in enumerate(operations[choice.get()][1]):
+            row, col = divmod(index, 2)
+            fields.columnconfigure(col, weight=1)
+            ttk.Label(fields, text=tr(label)).grid(row=2 * row, column=col, sticky="w", padx=3)
             entry = ttk.Entry(fields)
-            entry.pack(fill="x", pady=(0, 6))
+            entry.grid(row=2 * row + 1, column=col, sticky="ew", padx=3, pady=(0, 5))
             entries.append(entry)
         result.set(tr("Ready"))
 
@@ -182,7 +184,8 @@ def run() -> None:
         root.clipboard_append(result.get())
 
     navigation = ttk.LabelFrame(panel, text="Workspaces", padding=8)
-    navigation.pack(fill="x", pady=8)
+    navigation.pack(side="bottom", fill="x", pady=6, before=history)
+    footer.pack_configure(side="bottom", before=history)
 
     def launch(module, function):
         try:
@@ -197,7 +200,7 @@ def run() -> None:
         ttk.Label(group, text=category).pack(anchor="w")
         for name, module, function in entries_in_group:
             ttk.Button(group, text=name, style="Workspace.TButton",
-                       command=lambda m=module, f=function: launch(m, f)).pack(fill="x", pady=2)
+                       command=lambda m=module, f=function: launch(m, f)).pack(fill="x", pady=1)
 
     def filter_operations(*_args):
         query = search.get().casefold().strip()

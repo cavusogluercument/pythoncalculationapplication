@@ -1,6 +1,5 @@
 """Statistics workspace with histogram and regression plots."""
 
-from .ui_theme import create_window
 import tkinter as tk
 from tkinter import ttk
 
@@ -9,6 +8,7 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolb
 from matplotlib.figure import Figure
 
 from .statistics import anova, compare, data, describe, mean_interval, normality, regression
+from .ui_theme import create_window
 
 
 def open_statistics(parent=None):
