@@ -210,3 +210,13 @@ Algebra Studio solves polynomial equations and small linear systems. Polynomial 
 
 #### Linear systems with up to three variables
 Algebra Studio supports systems in the selected variables `x`, `y` and `z`. Enter one equation per line and specify the variable order as a comma-separated list (for example, `x,y,z`). The solver validates that each equation is linear and uses the selected variable order consistently when building the coefficient matrix.
+
+
+### Complex Numbers Studio
+Launch **Mathematics → Complex Numbers Studio** from the main desktop app, or run:
+
+```bash
+python -m calc_suite.complex_gui
+```
+
+Features include complex addition/subtraction/multiplication/division, rectangular-to-polar conversion, De Moivre powers, nth roots and RMS phasor construction. Calculation inputs and outputs can be archived in Engineering Project Manager.
