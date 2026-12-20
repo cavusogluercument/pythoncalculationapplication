@@ -1,15 +1,15 @@
 """Interactive definite-integral graph and Riemann-sum workspace."""
 
-from .ui_theme import create_window
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
+import numpy as np
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
-import numpy as np
 
 from .integral_visualizer import integral_profile
 from .project_integration import save_snapshot_dialog
+from .ui_theme import create_window
 
 
 def open_integral_visualizer(parent=None):
@@ -56,7 +56,7 @@ def open_integral_visualizer(parent=None):
     canvas = FigureCanvasTkAgg(figure, master=panel)
     canvas.get_tk_widget().pack(fill="both", expand=True, pady=10)
     summary = tk.StringVar(value="Enter a function and bounds, then select Plot & calculate.")
-    ttk.Label(panel, textvariable=summary, wraplength=1000).pack(anchor="w")
+    ttk.Label(panel, textvariable=summary, wraplength=1000).pack(anchor="w", before=canvas.get_tk_widget())
     last_profile = {}
 
     def calculate():
@@ -133,7 +133,7 @@ def open_integral_visualizer(parent=None):
             summary.set(f"Saved integral snapshot #{saved} to project archive.")
 
     actions = ttk.Frame(panel)
-    actions.pack(fill="x")
+    actions.pack(fill="x", before=canvas.get_tk_widget())
     ttk.Button(actions, text="Plot & calculate", command=calculate).pack(side="left")
     ttk.Button(actions, text="Export PNG", command=lambda: export_figure("png")).pack(side="left", padx=5)
     ttk.Button(actions, text="Export PDF", command=lambda: export_figure("pdf")).pack(side="left")

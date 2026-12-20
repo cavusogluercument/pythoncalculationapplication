@@ -1,6 +1,5 @@
 """Machine learning evaluation workspace."""
 
-from .ui_theme import create_window
 import tkinter as tk
 from tkinter import ttk
 
@@ -8,6 +7,7 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 
 from .ml_metrics import classification_metrics, paired, regression_metrics, roc_auc
+from .ui_theme import create_window
 
 
 def open_ml(parent=None):

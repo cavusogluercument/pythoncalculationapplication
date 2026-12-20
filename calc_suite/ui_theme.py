@@ -14,9 +14,9 @@ def apply_theme(root):
                     foreground="#e5edf8", arrowcolor="#5eead4")
     style.map("TCombobox", fieldbackground=[("readonly", "#263449"), ("!disabled", "#263449")],
               foreground=[("readonly", "#e5edf8")])
-    style.configure("TButton", background="#087e8b", foreground="white", padding=7)
+    style.configure("TButton", background="#087e8b", foreground="white", padding=(8, 4), width=0)
     style.map("TButton", background=[("active", "#0c9ba8")])
-    style.configure("Workspace.TButton", padding=4)
+    style.configure("Workspace.TButton", padding=3)
     style.configure("Result.TLabel", foreground="#5eead4", font=("Segoe UI", 20, "bold"))
     style.configure("Treeview", fieldbackground="#1c293b", background="#1c293b", foreground="white")
     style.configure("Treeview.Heading", background="#263449", foreground="#e5edf8")

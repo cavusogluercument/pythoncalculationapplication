@@ -1,6 +1,5 @@
 """Interactive RLC resonance and impedance frequency-response workspace."""
 
-from .ui_theme import create_window
 import tkinter as tk
 from tkinter import messagebox, ttk
 
@@ -8,6 +7,7 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 
 from .resonance import parallel_resonance, series_frequency_response, series_resonance
+from .ui_theme import create_window
 
 
 def open_studio(parent=None):
@@ -75,7 +75,7 @@ def open_studio(parent=None):
         except (ValueError, OverflowError) as error:
             messagebox.showerror("Invalid RLC input", str(error))
 
-    ttk.Button(root, text="Analyze frequency response", command=analyze).pack(fill="x", pady=(8, 0))
+    ttk.Button(root, text="Analyze frequency response", command=analyze).pack(fill="x", pady=(8, 0), before=canvas.get_tk_widget())
     analyze()
     if parent is None:
         window.mainloop()

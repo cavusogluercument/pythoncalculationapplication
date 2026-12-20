@@ -1,14 +1,11 @@
 """Control systems frequency response workspace."""
 
-from .ui_theme import create_window
 import tkinter as tk
 from tkinter import messagebox, ttk
 
 import numpy as np
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
-
-from .project_integration import save_snapshot_dialog
 
 from .control import (
     analyze,
@@ -19,6 +16,8 @@ from .control import (
     step_metrics,
     step_response,
 )
+from .project_integration import save_snapshot_dialog
+from .ui_theme import create_window
 
 
 def open_control(parent=None):

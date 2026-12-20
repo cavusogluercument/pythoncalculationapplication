@@ -10,7 +10,7 @@ def export_transient_pdf(result, output_path, *, title="Transient Simulation Rep
         from reportlab.lib import colors
         from reportlab.lib.enums import TA_CENTER
         from reportlab.lib.pagesizes import A4
-        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+        from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
         from reportlab.lib.units import mm
         from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table
     except ImportError as error:

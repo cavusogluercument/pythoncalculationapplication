@@ -1,7 +1,6 @@
 """Interactive two-dimensional graphing workspace."""
 
 import csv
-from .ui_theme import create_window
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
@@ -11,6 +10,7 @@ from matplotlib.figure import Figure
 
 from .graphing import intersections, sample
 from .project_integration import save_snapshot_dialog
+from .ui_theme import create_window
 
 
 def open_graph(parent=None):

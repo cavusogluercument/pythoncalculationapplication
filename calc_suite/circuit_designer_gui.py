@@ -5,13 +5,12 @@ click selects terminal A, the second terminal B. Node labels are electrical
 nets; repeated node names connect components electrically.
 """
 
-from .ui_theme import create_window
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 from .circuit_design import CircuitDesign
 from .project_integration import save_snapshot_dialog
-
+from .ui_theme import create_window
 
 GRID = 30
 ORIGIN = (60, 60)
@@ -46,18 +45,20 @@ class CircuitDesigner:
         ttk.Entry(toolbar, textvariable=self.frequency, width=7).pack(side="left", padx=2)
         ttk.Label(toolbar, text="Hz").pack(side="left")
         ttk.Button(toolbar, text="Solve AC", command=self.solve_ac).pack(side="left", padx=4)
-        ttk.Button(toolbar, text="Save", command=self.save).pack(side="left", padx=4)
-        ttk.Button(toolbar, text="Open", command=self.load).pack(side="left", padx=4)
-        ttk.Button(toolbar, text="Export netlist", command=self.export_netlist).pack(side="left", padx=4)
-        ttk.Button(toolbar, text="Save to project", command=self.save_to_project).pack(side="left", padx=4)
-        ttk.Button(toolbar, text="Clear", command=self.clear).pack(side="left", padx=4)
+        files = ttk.Frame(self.root, padding=(8, 0, 8, 6))
+        files.pack(fill="x")
+        ttk.Button(files, text="Save", command=self.save).pack(side="left", padx=4)
+        ttk.Button(files, text="Open", command=self.load).pack(side="left", padx=4)
+        ttk.Button(files, text="Export netlist", command=self.export_netlist).pack(side="left", padx=4)
+        ttk.Button(files, text="Save to project", command=self.save_to_project).pack(side="left", padx=4)
+        ttk.Button(files, text="Clear", command=self.clear).pack(side="left", padx=4)
 
         body = ttk.Frame(self.root)
         body.pack(fill="both", expand=True, padx=8, pady=4)
         self.canvas = tk.Canvas(body, bg="#101a2b", highlightthickness=0, width=820, height=600)
-        self.canvas.pack(side="left", fill="both", expand=True)
         side = ttk.Frame(body, padding=10, width=250)
         side.pack(side="right", fill="y")
+        self.canvas.pack(side="left", fill="both", expand=True)
         ttk.Label(side, text="WORKSPACE GUIDE", font=("Segoe UI", 11, "bold")).pack(anchor="w")
         guide = ("1. Choose a component type and value.\n\n"
                  "2. Click two grid intersections to define its terminals.\n\n"
@@ -70,7 +71,7 @@ class CircuitDesigner:
         ttk.Label(side, text="RESULTS", font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(14, 4))
         self.output = tk.Text(side, width=30, height=22, bg="#1c293b", fg="#e5edf8", wrap="word")
         self.output.pack(fill="both", expand=True)
-        ttk.Label(self.root, textvariable=self.status, relief="sunken", anchor="w").pack(fill="x")
+        ttk.Label(self.root, textvariable=self.status, relief="sunken", anchor="w").pack(side="bottom", fill="x", before=body)
         self.canvas.bind("<Button-1>", self.on_canvas_click)
 
     def snap(self, x, y):

@@ -1,10 +1,9 @@
 """Transformer ratio, equivalent circuit and performance workspace."""
 
-from .ui_theme import create_window
 import tkinter as tk
-from .project_integration import save_snapshot_dialog
 from tkinter import messagebox, ttk
 
+from .project_integration import save_snapshot_dialog
 from .transformer import (
     copper_loss,
     efficiency,
@@ -12,6 +11,7 @@ from .transformer import (
     referred_impedance,
     voltage_regulation_percent,
 )
+from .ui_theme import create_window
 
 
 def open_studio(parent=None):
@@ -100,8 +100,8 @@ def open_studio(parent=None):
         if saved:
             messagebox.showinfo("Project archive", "Saved calculation #" + str(saved), parent=window)
 
-    ttk.Button(root, text="Analyze transformer", command=calculate).pack(fill="x")
-    ttk.Button(root, text="Save to project", command=save_to_project).pack(fill="x", pady=4)
+    ttk.Button(root, text="Analyze transformer", command=calculate).pack(fill="x", before=output)
+    ttk.Button(root, text="Save to project", command=save_to_project).pack(fill="x", pady=4, before=output)
     calculate()
     if parent is None:
         window.mainloop()

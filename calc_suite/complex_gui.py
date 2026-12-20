@@ -1,11 +1,11 @@
 """Complex Numbers Studio desktop workspace."""
 
-from .ui_theme import create_window
 import tkinter as tk
 from tkinter import messagebox, ttk
 
 from .complex_numbers import calculate, de_moivre, nth_roots, polar_form
 from .project_integration import save_snapshot_dialog
+from .ui_theme import create_window
 
 
 def open_complex_numbers(parent=None):

@@ -2,16 +2,20 @@
 
 import cmath
 import math
-from .ui_theme import create_window
 import tkinter as tk
 from tkinter import messagebox, ttk
 
 from .project_integration import save_snapshot_dialog
 from .three_phase import (
-    compensation_capacitance, delta_phase_values, line_to_line_phasors,
-    phase_sequence_phasors, power_from_line_values, star_phase_values,
+    compensation_capacitance,
+    delta_phase_values,
+    line_to_line_phasors,
+    phase_sequence_phasors,
+    power_from_line_values,
+    star_phase_values,
     unbalanced_phase_power,
 )
+from .ui_theme import create_window
 
 
 def open_studio(parent=None):
@@ -63,7 +67,7 @@ def open_studio(parent=None):
     output = tk.Text(root, height=20, bg="#1c293b", fg="#e5edf8", wrap="word")
     output.pack(fill="both", expand=True, pady=8)
     status = tk.StringVar(value="Ready.")
-    ttk.Label(root, textvariable=status).pack(anchor="w")
+    ttk.Label(root, textvariable=status).pack(anchor="w", before=output)
     last_snapshot = {}
 
     def calculate():
@@ -155,7 +159,7 @@ def open_studio(parent=None):
             status.set("Saved calculation #" + str(saved) + " to project archive.")
 
     actions = ttk.Frame(root)
-    actions.pack(fill="x", pady=4)
+    actions.pack(fill="x", pady=4, before=output)
     ttk.Button(actions, text="Calculate three-phase values", command=calculate).pack(side="left", expand=True, fill="x")
     ttk.Button(actions, text="Save to project", command=save_to_project).pack(side="left", padx=6)
     calculate()

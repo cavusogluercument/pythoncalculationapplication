@@ -18,10 +18,16 @@ def export_project_pdf(store, project_id, output_path):
         from reportlab.lib import colors
         from reportlab.lib.enums import TA_CENTER
         from reportlab.lib.pagesizes import A4
-        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+        from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
         from reportlab.lib.units import mm
         from reportlab.platypus import (
-            PageBreak, Paragraph, Preformatted, SimpleDocTemplate, Spacer, Table, TableStyle,
+            PageBreak,
+            Paragraph,
+            Preformatted,
+            SimpleDocTemplate,
+            Spacer,
+            Table,
+            TableStyle,
         )
     except ImportError as error:
         raise RuntimeError("PDF export requires: pip install '.[reports]'") from error
@@ -87,7 +93,7 @@ def export_project_xlsx(store, project_id, output_path):
     project, calculations = _load_project(store, project_id)
     try:
         from openpyxl import Workbook
-        from openpyxl.styles import Font, PatternFill, Alignment
+        from openpyxl.styles import Alignment, Font, PatternFill
         from openpyxl.utils import get_column_letter
     except ImportError as error:
         raise RuntimeError("Excel export requires: pip install '.[reports]'") from error

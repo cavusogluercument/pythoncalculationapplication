@@ -1,7 +1,13 @@
-import sympy as sp
 import pytest
+import sympy as sp
 
-from calc_suite.matrix_analysis import eigen_analysis, lu_decomposition, matrix_rank, qr_decomposition, trace
+from calc_suite.matrix_analysis import (
+    eigen_analysis,
+    lu_decomposition,
+    matrix_rank,
+    qr_decomposition,
+    trace,
+)
 
 
 def test_lu_reconstructs_matrix():

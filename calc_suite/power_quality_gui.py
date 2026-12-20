@@ -1,16 +1,16 @@
 """Power Quality Analyzer desktop workspace for sampled waveform CSV files."""
 
 import csv
-from .ui_theme import create_window
 import tkinter as tk
-from .project_integration import save_snapshot_dialog
 from tkinter import filedialog, messagebox, ttk
 
+import numpy as np
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
-import numpy as np
 
 from .power_quality import analyze_power_quality, voltage_events
+from .project_integration import save_snapshot_dialog
+from .ui_theme import create_window
 
 
 def _load_column(path, column):
@@ -70,14 +70,13 @@ def open_studio(parent=None):
 
     summary = tk.StringVar(value="Load voltage and current CSV files to begin.")
     ttk.Label(root, textvariable=summary, wraplength=1000).pack(anchor="w", pady=8)
-    figure = Figure(figsize=(9, 5), dpi=100)
+    figure = Figure(figsize=(9, 3.2), dpi=100, constrained_layout=True)
     voltage_axis = figure.add_subplot(211)
     current_axis = figure.add_subplot(212)
     canvas = FigureCanvasTkAgg(figure, master=root)
-    canvas.get_tk_widget().pack(fill="both", expand=True)
-    output = tk.Text(root, height=8, bg="#1c293b", fg="#e5edf8", wrap="word")
+    output = tk.Text(root, height=6, bg="#1c293b", fg="#e5edf8", wrap="word")
     last_snapshot = {}
-    output.pack(fill="x", pady=8)
+
 
     def analyze():
         last_snapshot.clear()
@@ -110,7 +109,6 @@ def open_studio(parent=None):
             current_axis.set_xlabel("Frequency (Hz)")
             current_axis.set_title("Current harmonic spectrum")
             current_axis.grid(True, alpha=0.25)
-            figure.tight_layout()
             canvas.draw_idle()
             summary.set(f"Voltage THD: {result['voltage_thd_percent']:.3f}%  |  Current THD: {result['current_thd_percent']:.3f}%")
             output.delete("1.0", "end")
@@ -140,6 +138,8 @@ def open_studio(parent=None):
 
     ttk.Button(root, text="Analyze waveforms", command=analyze).pack(fill="x")
     ttk.Button(root, text="Save to project", command=save_to_project).pack(fill="x", pady=4)
+    output.pack(fill="x", pady=4)
+    canvas.get_tk_widget().pack(fill="both", expand=True)
     if parent is None:
         window.mainloop()
     return window

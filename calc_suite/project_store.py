@@ -184,12 +184,12 @@ class ProjectStore:
         project = payload.get("project")
         calculations = payload.get("calculations")
         if not isinstance(project, dict) or not isinstance(calculations, list):
-            raise ValueError("Project export is missing required data.")
+            raise TypeError("Project export is missing required data.")
         project_id = self.create_project(project.get("name", ""), project.get("description", ""))
         try:
             for item in calculations:
                 if not isinstance(item, dict):
-                    raise ValueError("Invalid calculation entry in project export.")
+                    raise TypeError("Invalid calculation entry in project export.")
                 self.add_calculation(
                     project_id, item.get("title", ""), item.get("module", ""),
                     item.get("parameters", {}), item.get("results", {}),

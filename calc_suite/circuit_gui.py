@@ -1,12 +1,12 @@
 """Tkinter interface for the DC MNA circuit solver."""
 
-from .ui_theme import create_window
 import tkinter as tk
 from tkinter import messagebox, ttk
 
 from .circuit_solver import solve_dc
-
 from .project_integration import save_snapshot_dialog
+from .ui_theme import create_window
+
 
 def open_studio(parent=None):
     window = create_window(parent)
@@ -80,8 +80,8 @@ def open_studio(parent=None):
             return
         save_snapshot_dialog(window, title="DC circuit analysis", module="DC Circuit Solver", **last)
 
-    ttk.Button(panel, text="Solve DC circuit", command=calculate).pack(fill="x")
-    ttk.Button(panel, text="Save to project", command=archive).pack(fill="x", pady=4)
+    ttk.Button(panel, text="Solve DC circuit", command=calculate).pack(fill="x", before=columns)
+    ttk.Button(panel, text="Save to project", command=archive).pack(fill="x", pady=4, before=columns)
     if parent is None:
         window.mainloop()
 

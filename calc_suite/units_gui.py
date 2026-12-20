@@ -1,9 +1,9 @@
 """Unit converter desktop workspace."""
 
-from .ui_theme import create_window
 import tkinter as tk
 from tkinter import ttk
 
+from .ui_theme import create_window
 from .units import GROUPS, convert
 
 

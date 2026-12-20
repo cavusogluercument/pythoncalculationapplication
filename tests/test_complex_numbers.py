@@ -3,7 +3,12 @@ import math
 import pytest
 
 from calc_suite.complex_numbers import (
-    calculate, de_moivre, from_polar, nth_roots, phasor_from_rms, polar_form,
+    calculate,
+    de_moivre,
+    from_polar,
+    nth_roots,
+    phasor_from_rms,
+    polar_form,
 )
 
 
