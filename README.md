@@ -50,7 +50,14 @@ Screenshots are captured from the actual running Tkinter application windows und
 |---|---|---|
 | ![Home](docs/screenshots/home.png) | ![Mathematics](docs/screenshots/mathematics.png) | ![Engineering](docs/screenshots/engineering.png) |
 
-Individual workspace screenshots are stored in [`docs/screenshots/`](docs/screenshots/). Open the folder to view the Matrix, Calculus, Graphing, Circuit Designer, AC/DC, Transient, Power Quality and other workspace captures. Only screenshots present in the folder and listed in the manifest are considered captured.
+All workspace captures: [screenshot directory](docs/screenshots/) · [capture manifest](docs/screenshots/manifest.txt)
+
+| Category | Workspace screenshots |
+|---|---|
+| Mathematics | [Matrix Studio](docs/screenshots/matrix.png) · [Calculus Studio](docs/screenshots/calculus.png) · [Integral Visualizer](docs/screenshots/integral-visualizer.png) · [Graphing Studio](docs/screenshots/graph.png) · [Algebra Studio](docs/screenshots/algebra.png) · [Complex Numbers](docs/screenshots/complex.png) |
+| Electrical | [DC Circuit Solver](docs/screenshots/circuit.png) · [AC Phasor & Power](docs/screenshots/ac-circuit.png) · [Circuit Designer](docs/screenshots/circuit-designer.png) · [Transient Simulation](docs/screenshots/transient.png) · [RLC Resonance](docs/screenshots/resonance.png) · [Three-Phase Power](docs/screenshots/three-phase.png) |
+| Engineering | [Control Systems](docs/screenshots/control.png) · [Transformer Analysis](docs/screenshots/transformer.png) · [Power Quality](docs/screenshots/power-quality.png) · [Mechanical Engineering](docs/screenshots/mechanical.png) · [Project Manager](docs/screenshots/project-manager.png) |
+| Science & Data | [Statistics](docs/screenshots/statistics.png) · [Machine Learning](docs/screenshots/ml.png) · [Physics](docs/screenshots/physics.png) · [Chemistry](docs/screenshots/chemistry.png) · [Unit Converter](docs/screenshots/units.png) |
 
 ## Workspaces
 

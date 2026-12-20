@@ -40,8 +40,11 @@ def test_project_excel_report_has_summary_and_archive(tmp_path, populated_store)
     assert workbook.sheetnames == ["Project Summary", "Calculation Archive"]
     archive = workbook["Calculation Archive"]
     assert archive.max_row == 3
-    assert archive["C2"].value == "Three-phase power"
-    assert "active_power_w" in archive["F2"].value
+    # The project store returns the newest calculation first.
+    assert archive["C2"].value == "Control response"
+    assert archive["C3"].value == "Three-phase power"
+    assert "step_response" in archive["F2"].value
+    assert "active_power_w" in archive["F3"].value
 
 
 def test_project_report_rejects_unknown_project(tmp_path):

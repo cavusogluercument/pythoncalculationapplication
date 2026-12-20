@@ -8,6 +8,7 @@ on:
       - desktop.py
       - .github/workflows/windows-build.yml
       - calc_suite/**
+      - tests/**
       - pyproject.toml
 
 permissions:
