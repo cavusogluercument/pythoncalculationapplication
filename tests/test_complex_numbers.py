@@ -23,7 +23,7 @@ def test_polar_round_trip():
 def test_de_moivre_matches_integer_power():
     result = de_moivre(2, 30, 3)
     assert result == pytest.approx((2 * complex(math.cos(math.radians(30)),
-                                                math.sin(math.radians(30))) ** 3))
+                                                math.sin(math.radians(30)))) ** 3)
 
 
 def test_nth_roots_reconstruct_original_number():
