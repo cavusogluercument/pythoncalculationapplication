@@ -116,8 +116,6 @@ def impedance(resistance=0.0, inductance=0.0, capacitance=0.0, frequency=50.0):
     reactance = omega * inductance
     if capacitance:
         reactance -= 1 / (omega * capacitance)
-    elif inductance == 0:
-        raise ValueError("A zero-capacitance, zero-inductance branch is invalid.")
     return complex(resistance, reactance)
 
 
