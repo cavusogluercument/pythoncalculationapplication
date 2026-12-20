@@ -29,27 +29,33 @@ def solve_polynomial(equation: str, variable: str = "x"):
 
 
 def solve_linear_system(equations: list[str], variables: tuple[str, ...] = ("x", "y")):
-    """Solve linear equations such as ['x+y=3', '2*x-y=0']."""
-    if not 1 <= len(variables) <= 6 or any(v not in {"x", "y", "z"} for v in variables):
-        raise ValueError("Choose between one and three supported variables.")
+    """Solve a linear system in any selected subset of x, y and z."""
+    if not 1 <= len(variables) <= 3 or any(v not in {"x", "y", "z"} for v in variables):
+        raise ValueError("Choose between one and three variables: x, y and z.")
     if len(set(variables)) != len(variables):
         raise ValueError("Variables must be unique.")
+    if not equations:
+        raise ValueError("Enter at least one equation.")
+
     symbols = {name: sp.Symbol(name, real=True) for name in variables}
     rows = []
+    allowed = set(symbols.values())
     for equation in equations:
         parts = equation.split("=")
         if len(parts) != 2:
             raise ValueError("Each equation must contain exactly one equals sign.")
-        expr = sp.expand((parse(parts[0]) - parse(parts[1])).subs(X, symbols["x"]))
-        # Current expression grammar supports x; replace x with selected first
-        # variable, then reject symbols outside the requested variable set.
-        expr = expr.subs(X, symbols[variables[0]])
-        if expr.free_symbols - set(symbols.values()):
-            raise ValueError("Equation contains an unsupported variable.")
+        expr = sp.expand(parse(parts[0]) - parse(parts[1]))
+        if expr.free_symbols - allowed:
+            raise ValueError("Equation contains a variable not selected in the variables field.")
+        try:
+            polynomial = sp.Poly(expr, *symbols.values())
+        except sp.PolynomialError as error:
+            raise ValueError("Only linear equations are supported.") from error
+        if polynomial.total_degree() > 1:
+            raise ValueError("Only linear equations are supported.")
         rows.append(expr)
+
     matrix, vector = sp.linear_eq_to_matrix(rows, list(symbols.values()))
-    if any(not sp.Poly(row, *symbols.values()).total_degree() <= 1 for row in rows):
-        raise ValueError("Only linear systems are supported.")
     return sp.linsolve((matrix, vector), list(symbols.values())), matrix, vector
 
 
