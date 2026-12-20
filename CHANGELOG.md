@@ -3,6 +3,12 @@
 ## 3.0.1 — Unreleased
 
 ### Added
+- AC complex-power calculations with active, reactive, apparent power and power factor.
+- Series RLC impedance utility and logarithmic frequency-sweep analysis.
+- AC Phasor & Power Analysis GUI with node-voltage phasors, source power, frequency response plots and project snapshots.
+- Main Engineering navigation entry and regression tests for power, resonance and sweep behaviour.
+
+### Added
 - Complex Numbers Studio with arithmetic, polar conversion, De Moivre powers, nth roots and RMS phasor utilities.
 - Complex-number analysis snapshots saved through Engineering Project Manager.
 - Complex arithmetic, polar round-trip, roots and phasor regression tests.
