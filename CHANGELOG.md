@@ -2,6 +2,13 @@
 
 ## 3.0.1 — Unreleased
 
+### Fixed
+- Corrected linear-system parsing so x, y and z remain distinct symbols instead of being collapsed onto the first selected variable.
+
+### Added
+- Algebra Studio variable selector for one-, two- and three-variable systems.
+- Regression tests for three-variable systems, variable ordering, unselected variables and nonlinear rejection.
+
 ### Added
 - Polynomial solution traces with degree, factorization, quadratic discriminant and root substitution verification.
 - Linear-system explanations with coefficient matrix, augmented matrix, RREF, pivots and solution classification.
