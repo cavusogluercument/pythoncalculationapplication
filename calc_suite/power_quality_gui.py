@@ -1,12 +1,11 @@
 """Power Quality Analyzer desktop workspace for sampled waveform CSV files."""
 
 import csv
+from .ui_theme import create_window
 import tkinter as tk
 from .project_integration import save_snapshot_dialog
 from tkinter import filedialog, messagebox, ttk
 
-import matplotlib
-matplotlib.use("TkAgg")
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 import numpy as np
@@ -21,13 +20,18 @@ def _load_column(path, column):
         if not reader.fieldnames or column not in reader.fieldnames:
             raise ValueError(f"CSV must contain a '{column}' column.")
         for row in reader:
-            if row.get(column, "").strip():
-                values.append(float(row[column]))
+            value = row.get(column)
+            if value is None or not value.strip():
+                raise ValueError(f"Missing {column!r} sample on CSV row {reader.line_num}.")
+            sample = float(value)
+            if not np.isfinite(sample):
+                raise ValueError(f"Nonfinite {column!r} sample on CSV row {reader.line_num}.")
+            values.append(sample)
     return np.asarray(values, dtype=float)
 
 
-def open_studio():
-    window = tk.Tk()
+def open_studio(parent=None):
+    window = create_window(parent)
     window.title("Power Quality Analyzer — FFT & THD")
     window.geometry("1080x780")
     root = ttk.Frame(window, padding=14)
@@ -60,9 +64,9 @@ def open_studio():
         if selected:
             variables[key].set(selected)
 
-    for key in ("Voltage CSV", "Current CSV"):
+    for col, key in enumerate(("Voltage CSV", "Current CSV")):
         ttk.Button(fields, text=f"Browse {key}", command=lambda item=key: browse(item)).grid(
-            row=0 if key == "Voltage CSV" else 1, column=2, padx=5, pady=3, sticky="ew")
+            row=4, column=col, padx=5, pady=3, sticky="ew")
 
     summary = tk.StringVar(value="Load voltage and current CSV files to begin.")
     ttk.Label(root, textvariable=summary, wraplength=1000).pack(anchor="w", pady=8)
@@ -76,6 +80,7 @@ def open_studio():
     output.pack(fill="x", pady=8)
 
     def analyze():
+        last_snapshot.clear()
         try:
             voltage = _load_column(variables["Voltage CSV"].get(), variables["Voltage column"].get())
             current = _load_column(variables["Current CSV"].get(), variables["Current column"].get())
@@ -119,7 +124,9 @@ def open_studio():
                 output.insert("end", f"{event['kind']}: {event['start_s']:.3f}–{event['end_s']:.3f} s; {event['min_rms']:.3g}–{event['max_rms']:.3g} V RMS\n")
             output.insert("end", "\nTHD estimates depend on sampling, windowing and record length. Use synchronized, uniformly sampled voltage/current records and validate instrument settings.")
         except (ValueError, OSError, KeyError, csv.Error) as error:
-            messagebox.showerror("Power quality input error", str(error))
+            summary.set("Analysis failed. Check synchronized CSV samples and settings.")
+            output.delete("1.0", "end")
+            messagebox.showerror("Power quality input error", str(error), parent=window)
 
     def save_to_project():
         if not last_snapshot:
@@ -133,7 +140,9 @@ def open_studio():
 
     ttk.Button(root, text="Analyze waveforms", command=analyze).pack(fill="x")
     ttk.Button(root, text="Save to project", command=save_to_project).pack(fill="x", pady=4)
-    window.mainloop()
+    if parent is None:
+        window.mainloop()
+    return window
 
 
 if __name__ == "__main__":

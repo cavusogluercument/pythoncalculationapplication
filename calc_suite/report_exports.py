@@ -12,7 +12,7 @@ def export_transient_pdf(result, output_path, *, title="Transient Simulation Rep
         from reportlab.lib.pagesizes import A4
         from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
         from reportlab.lib.units import mm
-        from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+        from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table
     except ImportError as error:
         raise RuntimeError("PDF export requires the optional 'reports' dependencies.") from error
 

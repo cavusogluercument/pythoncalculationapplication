@@ -4,12 +4,14 @@ Each screenshot is captured from the running application window with ImageMagick
 The script discovers GUI modules and records a manifest of successful captures.
 """
 import importlib
-import pkgutil
 import subprocess
 import tkinter as tk
+import time
 from pathlib import Path
 
-import calc_suite
+from PIL import Image
+
+from calc_suite.workspaces import WORKSPACES
 
 
 OUTPUT = Path("docs/screenshots")
@@ -23,22 +25,41 @@ def safe_name(value):
 
 def capture_window(root, filename):
     root.update_idletasks()
+    root.deiconify()
+    root.lift()
     root.update()
+    if not root.winfo_viewable():
+        root.wait_visibility()
     path = OUTPUT / filename
-    subprocess.run(
-        ["import", "-window", str(root.winfo_id()), str(path)],
-        check=True,
-        timeout=20,
-    )
-    if not path.is_file() or path.stat().st_size < 1000:
-        raise RuntimeError(f"Screenshot was not created correctly: {path}")
-    CAPTURED.append(filename)
+    for _ in range(4):
+        root.update_idletasks()
+        root.update()
+        time.sleep(0.25)
+        subprocess.run(
+            ["import", "-silent", "-window", str(root.winfo_id()), str(path)],
+            check=True, timeout=20,
+        )
+        with Image.open(path) as screenshot:
+            rgb = screenshot.convert("RGB")
+            if (rgb.width >= 400 and rgb.height >= 300
+                    and len(rgb.getcolors(maxcolors=256) or range(257)) > 12
+                    and path.stat().st_size >= 1000):
+                CAPTURED.append(filename)
+                return
+    path.unlink(missing_ok=True)
+    raise RuntimeError(f"Screenshot is blank or incomplete: {path}")
 
 
 def capture_main_calculator():
     from calc_suite.gui import run
 
     original = tk.Tk.mainloop
+    from calc_suite import gui
+
+    # Do not persist documentation examples in a real user history.
+    original_load, original_save = gui.load_history, gui.save_history
+    gui.load_history = lambda: []
+    gui.save_history = lambda _records: None
 
     def scripted_mainloop(root, *args, **kwargs):
         panel = root.winfo_children()[0]
@@ -66,22 +87,22 @@ def capture_main_calculator():
         run()
     finally:
         tk.Tk.mainloop = original
+        gui.load_history, gui.save_history = original_load, original_save
 
 
-def capture_workspace(module_name):
+def capture_workspace(module_name, launcher):
     module = importlib.import_module(module_name)
-    launch = (getattr(module, "open_studio", None) or getattr(module, "run", None) or next((getattr(module, name) for name in dir(module) if name.startswith("open_") and callable(getattr(module, name))), None))
-    if not callable(launch):
-        return False
+    launch = getattr(module, launcher)
     original = tk.Tk.mainloop
     captured = []
 
     def one_window(root, *args, **kwargs):
-        title = root.title() or module_name.rsplit(".", 1)[-1]
         filename = f"{safe_name(module_name.rsplit('.', 1)[-1].removesuffix('_gui'))}.png"
-        capture_window(root, filename)
-        captured.append(filename)
-        root.destroy()
+        try:
+            capture_window(root, filename)
+            captured.append(filename)
+        finally:
+            root.destroy()
 
     tk.Tk.mainloop = one_window
     try:
@@ -92,31 +113,34 @@ def capture_workspace(module_name):
 
 
 def main():
+    # Prevent a stale image from masquerading as a successful capture.
+    for image in OUTPUT.glob("*.png"):
+        image.unlink()
     capture_main_calculator()
     failures = []
-    for item in sorted(pkgutil.iter_modules(calc_suite.__path__), key=lambda entry: entry.name):
-        if not item.name.endswith("_gui") or item.name == "gui":
-            continue
-        module_name = f"calc_suite.{item.name}"
+    for _, module, launcher in WORKSPACES:
+        module_name = f"calc_suite.{module}"
         try:
-            if not capture_workspace(module_name):
-                failures.append(f"{module_name}: no launch function")
-        except Exception as error:  # keep capturing the remaining workspaces
+            if not capture_workspace(module_name, launcher):
+                failures.append(f"{module_name}: no screenshot captured")
+        except Exception as error:
             failures.append(f"{module_name}: {type(error).__name__}: {error}")
+            if tk._default_root is not None:
+                tk._default_root.destroy()
     (OUTPUT / "manifest.txt").write_text(
-        "Actual application screenshots\\n"
-        + "\\n".join(CAPTURED)
-        + "\\n\\nCapture issues\\n"
-        + ("\\n".join(failures) if failures else "None")
-        + "\\n",
+        "Actual application screenshots\n"
+        + "\n".join(CAPTURED)
+        + "\n\nCapture issues\n"
+        + ("\n".join(failures) if failures else "None")
+        + "\n",
         encoding="utf-8",
     )
     print(f"Captured {len(CAPTURED)} actual application windows.")
-    print("\\n".join(CAPTURED))
+    print("\n".join(CAPTURED))
     if failures:
-        print("Capture issues:")
-        print("\\n".join(failures))
-
+        raise SystemExit("Capture issues:\n" + "\n".join(failures))
+    if len(CAPTURED) != 3 + len(WORKSPACES):
+        raise SystemExit("Unexpected screenshot count.")
 
 
 if __name__ == "__main__":

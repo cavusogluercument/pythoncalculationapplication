@@ -1,5 +1,6 @@
 """Interactive exact linear-system workspace."""
 
+from .ui_theme import create_window
 import tkinter as tk
 from tkinter import messagebox
 from tkinter import ttk
@@ -10,7 +11,7 @@ from .project_integration import save_snapshot_dialog
 
 
 def open_studio(parent=None):
-    window = tk.Toplevel(parent) if parent else tk.Tk()
+    window = create_window(parent)
     window.title("Matrix & Linear Algebra Studio")
     window.geometry("960x760")
     window.configure(bg="#101827")
@@ -65,13 +66,13 @@ def open_studio(parent=None):
             if method.get() in ("LU decomposition", "QR decomposition", "Eigenvalues / eigenvectors", "Rank", "Trace"):
                 if method.get() == "LU decomposition":
                     permutation, lower, upper = lu_decomposition(matrix)
-                    output.insert("end", f"Permutation swaps: {permutation}\\nL matrix:\\n{lower}\\n\\nU matrix:\\n{upper}")
+                    output.insert("end", f"Permutation swaps: {permutation}\nL matrix:\n{lower}\n\nU matrix:\n{upper}")
                 elif method.get() == "QR decomposition":
                     q, r = qr_decomposition(matrix)
-                    output.insert("end", f"Q matrix:\\n{q}\\n\\nR matrix:\\n{r}")
+                    output.insert("end", f"Q matrix:\n{q}\n\nR matrix:\n{r}")
                 elif method.get() == "Eigenvalues / eigenvectors":
                     eigenvalues, eigenvectors = eigen_analysis(matrix)
-                    output.insert("end", f"Eigenvalues (multiplicities):\\n{eigenvalues}\\n\\nEigenvectors (eigenvalue, multiplicity, basis):\\n{eigenvectors}")
+                    output.insert("end", f"Eigenvalues (multiplicities):\n{eigenvalues}\n\nEigenvectors (eigenvalue, multiplicity, basis):\n{eigenvectors}")
                 elif method.get() == "Rank":
                     output.insert("end", f"Rank: {matrix_rank(matrix)}")
                 else:
@@ -128,9 +129,9 @@ def open_studio(parent=None):
             counter.set(f"Step {index[0] + 1} of {len(last_trace)}")
             operation.set(item["operation"])
             matrix_view.delete("1.0", "end")
-            matrix_view.insert("end", "Augmented matrix [A | b]\\n\\n")
+            matrix_view.insert("end", "Augmented matrix [A | b]\n\n")
             for row in item["matrix"]:
-                matrix_view.insert("end", "  [ " + "   ".join(str(value) for value in row) + " ]\\n")
+                matrix_view.insert("end", "  [ " + "   ".join(str(value) for value in row) + " ]\n")
             previous.configure(state="normal" if index[0] else "disabled")
             following.configure(state="normal" if index[0] < len(last_trace) - 1 else "disabled")
 

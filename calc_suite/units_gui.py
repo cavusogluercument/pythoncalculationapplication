@@ -1,5 +1,6 @@
 """Unit converter desktop workspace."""
 
+from .ui_theme import create_window
 import tkinter as tk
 from tkinter import ttk
 
@@ -7,7 +8,7 @@ from .units import GROUPS, convert
 
 
 def open_units(parent=None):
-    window = tk.Toplevel(parent) if parent else tk.Tk()
+    window = create_window(parent)
     window.title("Unit Converter")
     window.geometry("600x400")
     panel = ttk.Frame(window, padding=20)

@@ -1,6 +1,16 @@
 # Changelog
 
-## 3.0.1 — Unreleased
+## 4.0.0 — Release candidate
+
+### Release readiness
+- Added a single registry for all 22 desktop workspaces, parent-aware navigation, and a shared dark theme.
+- Repaired Calculus Studio startup and line break rendering; fixed algebra's default example, complex polynomial roots, and AC/DC calculation snapshot persistence.
+- Rejected incomplete/nonfinite waveform CSV samples rather than silently shifting voltage and current alignment.
+- Included report dependencies in test and Windows package builds; corrected invalid complex-division expectations and transient fixture sample counts.
+- Extended GUI smoke coverage to every workspace, and required nonblank actual screenshots for the release.
+- Added a release pipeline that publishes only after quality checks, screenshot capture, Windows packaging and startup smoke verification.
+
+### Earlier development changes
 
 ### Added
 - ABC and ACB balanced phase-sequence phasors and line-to-line voltage conversion.

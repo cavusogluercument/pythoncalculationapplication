@@ -1,5 +1,6 @@
 """Tkinter interface for the DC MNA circuit solver."""
 
+from .ui_theme import create_window
 import tkinter as tk
 from tkinter import messagebox, ttk
 
@@ -8,7 +9,7 @@ from .circuit_solver import solve_dc
 from .project_integration import save_snapshot_dialog
 
 def open_studio(parent=None):
-    window = tk.Toplevel(parent) if parent else tk.Tk()
+    window = create_window(parent)
     window.title("DC Circuit Solver — MNA")
     window.geometry("900x680")
     panel = ttk.Frame(window, padding=16)
@@ -48,12 +49,18 @@ def open_studio(parent=None):
             rows.append((parts[0], parts[1], float(parts[2])))
         return rows
 
+    last = {}
+
     def calculate():
+        last.clear()
+        output.delete("1.0", "end")
         try:
             node_list = [item.strip() for item in nodes.get().split(",") if item.strip()]
-            result = solve_dc(node_list, parse_rows("Resistors (Ω)"),
-                              parse_rows("Current sources (A)"),
-                              parse_rows("Voltage sources (V)"))
+            inputs = {"nodes": node_list, "resistors": parse_rows("Resistors (Ω)"),
+                      "current_sources": parse_rows("Current sources (A)"),
+                      "voltage_sources": parse_rows("Voltage sources (V)")}
+            result = solve_dc(**inputs)
+            last.update(parameters=inputs, results=result)
             output.delete("1.0", "end")
             output.insert("end", "Node voltages (V)\n")
             for node, voltage in result["node_voltages"].items():
@@ -67,7 +74,14 @@ def open_studio(parent=None):
         except (ValueError, OverflowError) as error:
             messagebox.showerror("Circuit input error", str(error))
 
+    def archive():
+        if not last:
+            messagebox.showinfo("Save to project", "Solve a circuit first.", parent=window)
+            return
+        save_snapshot_dialog(window, title="DC circuit analysis", module="DC Circuit Solver", **last)
+
     ttk.Button(panel, text="Solve DC circuit", command=calculate).pack(fill="x")
+    ttk.Button(panel, text="Save to project", command=archive).pack(fill="x", pady=4)
     if parent is None:
         window.mainloop()
 

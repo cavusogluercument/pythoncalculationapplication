@@ -1,5 +1,6 @@
 """Desktop project manager for the Python Calculation Suite."""
 
+from .ui_theme import create_window
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
@@ -9,7 +10,7 @@ from .project_report_exports import export_project_pdf, export_project_xlsx
 
 def open_project_manager(parent=None, store=None):
     database = store or ProjectStore()
-    window = tk.Toplevel(parent) if parent else tk.Tk()
+    window = create_window(parent)
     window.title("Engineering Project Manager")
     window.geometry("940x650")
     window.minsize(760, 500)

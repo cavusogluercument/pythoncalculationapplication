@@ -13,6 +13,7 @@ def _load_project(store, project_id):
 
 def export_project_pdf(store, project_id, output_path):
     """Create a readable project report containing metadata and every archived snapshot."""
+    project, calculations = _load_project(store, project_id)
     try:
         from reportlab.lib import colors
         from reportlab.lib.enums import TA_CENTER
@@ -25,7 +26,6 @@ def export_project_pdf(store, project_id, output_path):
     except ImportError as error:
         raise RuntimeError("PDF export requires: pip install '.[reports]'") from error
 
-    project, calculations = _load_project(store, project_id)
     target = Path(output_path)
     target.parent.mkdir(parents=True, exist_ok=True)
     styles = getSampleStyleSheet()
@@ -84,6 +84,7 @@ def export_project_pdf(store, project_id, output_path):
 
 def export_project_xlsx(store, project_id, output_path):
     """Create a workbook with a project summary and one row per calculation snapshot."""
+    project, calculations = _load_project(store, project_id)
     try:
         from openpyxl import Workbook
         from openpyxl.styles import Font, PatternFill, Alignment
@@ -91,7 +92,6 @@ def export_project_xlsx(store, project_id, output_path):
     except ImportError as error:
         raise RuntimeError("Excel export requires: pip install '.[reports]'") from error
 
-    project, calculations = _load_project(store, project_id)
     target = Path(output_path)
     target.parent.mkdir(parents=True, exist_ok=True)
     workbook = Workbook()

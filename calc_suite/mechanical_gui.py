@@ -1,6 +1,7 @@
 """Mechanical engineering calculator workspace."""
 
 import math
+from .ui_theme import create_window
 import tkinter as tk
 from tkinter import ttk
 
@@ -18,7 +19,7 @@ TOOLS = {
 
 
 def open_mechanical(parent=None):
-    window = tk.Toplevel(parent) if parent else tk.Tk()
+    window = create_window(parent)
     window.title("Mechanical Engineering Studio")
     window.geometry("720x520")
     panel = ttk.Frame(window, padding=20)
