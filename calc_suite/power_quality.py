@@ -108,3 +108,45 @@ def analyze_power_quality(voltage_samples, current_samples, sample_rate_hz,
         "voltage_spectrum": (v_analysis["frequencies_hz"], v_analysis["amplitudes_peak"]),
         "current_spectrum": (i_analysis["frequencies_hz"], i_analysis["amplitudes_peak"]),
     }
+
+
+def voltage_events(samples, sample_rate_hz, fundamental_hz, nominal_rms,
+                   sag_ratio=0.9, swell_ratio=1.1, interruption_ratio=0.1):
+    """Screen nonoverlapping one-cycle RMS blocks for voltage events.
+
+    This is an educational screening method, not IEC compliance measurement.
+    Event times are quantized to complete blocks; trailing samples are ignored.
+    """
+    data = _waveform(samples, sample_rate_hz, "Voltage")
+    if not math.isfinite(fundamental_hz) or fundamental_hz <= 0:
+        raise ValueError("Fundamental must be finite and positive.")
+    if not math.isfinite(nominal_rms) or nominal_rms <= 0:
+        raise ValueError("Nominal RMS must be finite and positive.")
+    if not 0 < interruption_ratio < sag_ratio < 1 < swell_ratio:
+        raise ValueError("Invalid event thresholds.")
+    size = round(sample_rate_hz / fundamental_hz)
+    if size < 8 or len(data) < size:
+        raise ValueError("At least one complete cycle with eight samples is required.")
+    blocks = data[:len(data)//size*size].reshape(-1, size)
+    rms = np.sqrt(np.mean(blocks**2, axis=1))
+    events = []
+    for index, value in enumerate(rms):
+        ratio = value / nominal_rms
+        kind = ("interruption" if ratio < interruption_ratio else
+                "sag" if ratio < sag_ratio else "swell" if ratio > swell_ratio else None)
+        if kind is None:
+            continue
+        start, end = index*size/sample_rate_hz, (index+1)*size/sample_rate_hz
+        if events and events[-1]["kind"] == kind and events[-1]["end_s"] == start:
+            event = events[-1]
+            event["end_s"] = end
+            event["min_rms"] = min(event["min_rms"], float(value))
+            event["max_rms"] = max(event["max_rms"], float(value))
+        else:
+            events.append({"kind": kind, "start_s": start, "end_s": end,
+                           "min_rms": float(value), "max_rms": float(value)})
+    for event in events:
+        event["duration_s"] = event["end_s"] - event["start_s"]
+    return {"time_s": (np.arange(len(rms))*size/sample_rate_hz).tolist(),
+            "rms_v": rms.tolist(), "events": events,
+            "block_duration_s": size/sample_rate_hz}
