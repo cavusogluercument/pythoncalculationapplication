@@ -206,3 +206,7 @@ Enter a function and finite integration bounds to view the curve, signed area, e
 
 ### Algebra Studio — step-by-step equations
 Algebra Studio solves polynomial equations and small linear systems. Polynomial explanations show standard form, degree, factorization, and (for quadratics) coefficients, discriminant and quadratic formula, followed by substitution checks. Linear-system explanations show the coefficient and augmented matrices, RREF, pivot columns and whether the system is inconsistent, unique or underdetermined. Results can be archived in Engineering Project Manager.
+
+
+#### Linear systems with up to three variables
+Algebra Studio supports systems in the selected variables `x`, `y` and `z`. Enter one equation per line and specify the variable order as a comma-separated list (for example, `x,y,z`). The solver validates that each equation is linear and uses the selected variable order consistently when building the coefficient matrix.
