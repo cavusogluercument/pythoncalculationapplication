@@ -6,12 +6,17 @@ build-backend = "setuptools.build_meta"
 name = "python-calculation-suite"
 version = "4.0.0"
 description = "A modular collection of mathematical and scientific calculation tools."
-readme = "README.md"
+readme = {file = "docs/PYPI_README.md", content-type = "text/markdown"}
 requires-python = ">=3.10"
 dependencies = ["sympy>=1.13,<2", "numpy>=1.26,<3", "matplotlib>=3.8,<4", "scipy>=1.11,<2"]
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Ercüment Çavuşoğlu" }]
+
+[project.urls]
+Repository = "https://github.com/cavusogluercument/pythoncalculationapplication"
+Issues = "https://github.com/cavusogluercument/pythoncalculationapplication/issues"
+Documentation = "https://github.com/cavusogluercument/pythoncalculationapplication/tree/main/docs"
 
 [project.scripts]
 calculation-suite = "calc_suite.cli:run"

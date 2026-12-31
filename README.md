@@ -92,6 +92,8 @@ The main window exposes all 22 registered workspaces in four categories: Mathema
 
 ## Installable calculation library
 
+[Package build artifacts](https://github.com/cavusogluercument/pythoncalculationapplication/actions/workflows/pypi-publish.yml) · [PyPI publishing guide](docs/PYPI_PUBLISHING.md). Automatic builds do not publish to PyPI.
+
 From a source checkout build a local wheel (not published to PyPI as part of this change):
 
 ```sh
