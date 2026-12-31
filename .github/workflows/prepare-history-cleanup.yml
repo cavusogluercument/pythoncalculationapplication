@@ -1,0 +1,78 @@
+name: Prepare audited automation-history cleanup
+on:
+  push:
+    branches: [maintenance/automation-history-cleanup-20261231]
+    paths: ['.github/workflows/prepare-history-cleanup.yml']
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: archive/pre-automation-history-cleanup-20261231
+          fetch-depth: 0
+      - name: Reconstruct human history with exact source trees
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          def git(*args, data=None):
+              return subprocess.run(['git', *args], input=data, check=True, stdout=subprocess.PIPE).stdout
+          old = '88bf060f30d2e90c3e99aecdd1e3ff10325e7298'
+          assert git('rev-parse', 'HEAD').decode().strip() == old
+          commits = git('rev-list', '--reverse', old).decode().splitlines()
+          assert len(commits) == 361
+          parent = None
+          removed = 0
+          changed = 0
+          signatures_removed = 0
+          for sha in commits:
+              raw = git('cat-file', 'commit', sha)
+              header, message = raw.split(b'\n\n', 1)
+              lines = header.split(b'\n')
+              parents = [line.split(b' ',1)[1].decode() for line in lines if line.startswith(b'parent ')]
+              assert len(parents) <= 1
+              author = next(line for line in lines if line.startswith(b'author '))
+              is_bot = b'<41898282+github-actions[bot]@users.noreply.github.com>' in author
+              if is_bot:
+                  assert len(parents) == 1
+                  paths = git('diff-tree','--no-commit-id','--name-only','-r',sha).decode().splitlines()
+                  assert paths and all(path.startswith('docs/screenshots/') for path in paths), paths
+                  print('Archived automated screenshot commit', sha)
+                  removed += 1
+                  continue
+              if not parents or parents[0] == parent:
+                  new = sha
+              else:
+                  assert parent is not None
+                  new_lines = []
+                  skip_cont = False
+                  for line in lines:
+                      if line.startswith(b' '):
+                          if not skip_cont:
+                              new_lines.append(line)
+                          continue
+                      skip_cont = False
+                      if line.startswith((b'gpgsig ', b'gpgsig-sha256 ')):
+                          skip_cont = True
+                          signatures_removed += 1
+                          continue
+                      if line.startswith(b'parent '):
+                          line = b'parent ' + parent.encode()
+                      new_lines.append(line)
+                  new = git('hash-object', '-t','commit','-w','--stdin',data=b'\n'.join(new_lines)+b'\n\n'+message).decode().strip()
+                  changed += 1
+              parent = new
+          assert removed == 24, removed
+          assert git('rev-list','--count',parent).decode().strip() == '337'
+          assert git('rev-parse',old+'^{tree}') == git('rev-parse',parent+'^{tree}')
+          assert b'github-actions[bot]' not in git('log','--format=%an <%ae>',parent)
+          print(f'Archived {removed} bot commits; preserved 337 human commits; {changed} commit IDs changed; {signatures_removed} signatures removed')
+          print('Verified identical HEAD tree:', git('rev-parse',parent+'^{tree}').decode().strip())
+          print('Candidate:', parent)
+          git('branch','maintenance/clean-main-candidate-20261231',parent)
+          PY
+      - name: Push candidate branch only
+        run: git push origin refs/heads/maintenance/clean-main-candidate-20261231:refs/heads/maintenance/clean-main-candidate-20261231
