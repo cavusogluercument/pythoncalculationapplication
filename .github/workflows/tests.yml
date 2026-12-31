@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -27,3 +29,12 @@ jobs:
         run: xvfb-run -a python -m pytest -q
       - name: Check code style
         run: ruff check calc_suite tests main.py scripts
+      - name: Verify installed wheel and console entry point
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip wheel . --no-deps -w dist
+          python -m venv "$RUNNER_TEMP/calculation-wheel"
+          "$RUNNER_TEMP/calculation-wheel/bin/python" -m pip install --no-deps dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/calculation-wheel/bin/python" "$GITHUB_WORKSPACE/scripts/check_installed_package.py" -v

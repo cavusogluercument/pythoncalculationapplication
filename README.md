@@ -90,6 +90,26 @@ All workspace captures: [screenshot directory](docs/screenshots/) · [capture ma
 
 The main window exposes all 22 registered workspaces in four categories: Mathematics, Electrical, Engineering, and Science & Data. Workspaces open in separate child windows and share a consistent dark theme.
 
+## Installable calculation library
+
+From a source checkout build a local wheel (not published to PyPI as part of this change):
+
+```sh
+python -m pip wheel . --no-deps -w dist
+python -m pip install dist/python_calculation_suite-4.0.0-py3-none-any.whl
+calculation-suite
+```
+
+The installed calculation package can also be used from another Python project:
+
+```python
+from calc_suite.core import ohms_law_voltage, triangle_area
+print(ohms_law_voltage(2, 5))
+print(triangle_area(4, 3))
+```
+
+The wheel provides the calculation modules and CLI, not the standalone Windows desktop installer. For contributions and validating formulas see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Quick start
 
 Requires Python 3.10 or newer.
