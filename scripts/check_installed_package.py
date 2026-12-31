@@ -1,9 +1,9 @@
 """Validate the installed calculation toolkit without importing the source checkout."""
-from importlib.metadata import version
-from pathlib import Path
 import subprocess
 import sysconfig
 import unittest
+from importlib.metadata import version
+from pathlib import Path
 
 from calc_suite import __version__, core
 
